@@ -12,7 +12,7 @@
 :root{
   --bg:#0a0720; --panel:#15113a; --panel2:#1d1850; --line:#34297a;
   --txt:#f4f1ff; --mute:#a59fd6;
-  --pink:#ee5bf2; --cyan:#27c6ff; --violet:#7b3ff0; --ok:#5dff9a;
+  --pink:#ee5bf2; --cyan:#27c6ff; --violet:#7b3ff0; --ok:#5dff9a; --bad:#ff6b8a;
   --r:20px;
 }
 *{box-sizing:border-box;margin:0}
@@ -20,15 +20,17 @@ html{scroll-behavior:smooth}
 body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;
   background-image:radial-gradient(900px 500px at 15% -10%,#3b1a8f55,transparent),radial-gradient(800px 500px at 100% 0,#0e6fb855,transparent);
   background-attachment:fixed}
-button,input{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+[hidden]{display:none!important}
 
 /* hero */
 .hero{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:36px 0 24px}
 .logo{width:150px;height:auto;transition:transform .15s ease-out;filter:drop-shadow(0 12px 30px #7b3ff088);cursor:pointer}
 h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1;letter-spacing:-.02em}
-.sub{color:var(--mute);margin-top:10px;max-width:46ch;line-height:1.45}
+h2{font-size:1.3rem;font-weight:800;margin-bottom:6px}
+.sub{color:var(--mute);margin-top:10px;max-width:50ch;line-height:1.45}
 .ring{position:relative;width:150px;height:150px}
 .ring svg{transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:12;stroke-linecap:round}
@@ -37,6 +39,15 @@ h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1;letter-spacing
 .ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring b{font-size:2rem;font-weight:800}
 .ring small{color:var(--mute);font-size:.8rem}
+
+/* tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tab{background:none;border:0;padding:10px 18px;border-radius:99px;cursor:pointer;color:var(--mute);font-weight:600;transition:.2s}
+.tab:hover{color:var(--txt);background:#ffffff0d}
+.tab[aria-selected=true]{color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink))}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 14px 5px 5px;cursor:pointer}
+.me:hover{border-color:var(--cyan)}
+.me i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--violet))}
 
 /* bar */
 .pts{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:22px}
@@ -52,14 +63,14 @@ h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1;letter-spacing
 .chip span{opacity:.75;font-size:.85em}
 .search{flex:1;min-width:160px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:9px 16px}
 .search::placeholder{color:var(--mute)}
-select.chip{appearance:none;padding-right:14px}
+select.chip{appearance:none}
 .ghost{background:none;border:1px dashed var(--line);color:var(--mute);padding:8px 14px;border-radius:99px;cursor:pointer}
 .ghost:hover{color:var(--txt);border-color:var(--pink)}
 
-/* grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+/* grid / cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
 .card{--a:var(--violet);position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px;
-  display:flex;flex-direction:column;gap:14px;transform-style:preserve-3d;transition:transform .15s ease-out,border-color .3s,opacity .3s,box-shadow .3s;will-change:transform}
+  display:flex;flex-direction:column;gap:14px;transition:transform .15s ease-out,border-color .3s,opacity .3s,box-shadow .3s;will-change:transform}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--a) 30%,transparent),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}
 .card:hover::before{opacity:1}
 .card:hover{border-color:var(--a);box-shadow:0 14px 40px -14px var(--a)}
@@ -75,7 +86,18 @@ select.chip{appearance:none;padding-right:14px}
 .prog{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute)}
 .prog b{color:var(--txt)}
 .bar{height:10px;border-radius:99px;background:#0006;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--a);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar i{display:block;height:100%;width:0;background:var(--a);border-radius:99px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+
+/* slider + saisie */
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:99px;cursor:pointer;
+  background:linear-gradient(90deg,var(--a) var(--p,0%),#0007 var(--p,0%))}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--a);box-shadow:0 2px 10px #000a;transition:transform .15s}
+.slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--a)}
+.slider:active::-webkit-slider-thumb{transform:scale(1.25)}
+.entry{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--mute);flex-wrap:wrap}
+.num{width:92px;background:#0006;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;font-weight:600}
+.num.s{width:64px}
+.num:focus{border-color:var(--a);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 35%,transparent)}
 .row{display:flex;gap:8px}
 .btn{flex:1;border:1px solid var(--line);background:#ffffff0d;border-radius:12px;padding:9px;cursor:pointer;transition:.15s;font-weight:600}
 .btn:hover{background:var(--a);border-color:var(--a);transform:translateY(-2px)}
@@ -83,10 +105,44 @@ select.chip{appearance:none;padding-right:14px}
 .btn.sm{flex:0 0 44px}
 .btn.fin{background:linear-gradient(135deg,var(--violet),var(--pink));border:0}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 0}
+
+/* panneaux */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:18px}
+.panel p.help{color:var(--mute);line-height:1.5;margin-bottom:16px;max-width:70ch}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--mute)}
+.in,.sel{background:#0006;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--txt);min-width:0}
+.in:focus,.sel:focus{border-color:var(--cyan);outline:none}
+.sel option{background:var(--panel)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.go{background:linear-gradient(135deg,var(--violet),var(--pink));border:0;border-radius:12px;padding:10px 18px;font-weight:800;cursor:pointer;transition:.15s}
+.go:hover{transform:translateY(-2px)}
+.msg{margin-top:12px;min-height:1.2em;font-size:.9rem}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.goal{--a:var(--violet);display:grid;grid-template-columns:44px 1fr auto auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.goal:first-of-type{border-top:0}
+.goal .badge{width:40px;height:40px;border-radius:12px;font-size:.85rem}
+.goal .tag{font-size:.7rem;background:var(--violet);border-radius:99px;padding:2px 8px;margin-left:6px}
+.mini{background:none;border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer;color:var(--mute)}
+.mini:hover{color:var(--txt);border-color:var(--pink)}
+.mini.danger:hover{border-color:var(--bad);color:var(--bad)}
+.unit{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:.85rem}
+.plist{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.prof{display:flex;align-items:center;gap:8px;background:#0006;border:1px solid var(--line);border-radius:99px;padding:6px 8px 6px 14px}
+.prof.on{border-color:var(--ok)}
+textarea.in{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size:.8rem;resize:vertical}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
 .pop{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:50}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:var(--panel2);border:1px solid var(--pink);padding:12px 20px;border-radius:99px;transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:60}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:var(--panel2);border:1px solid var(--pink);padding:12px 20px;border-radius:99px;transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:60;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
-@media(max-width:760px){.hero{grid-template-columns:auto 1fr}.ring{display:none}.logo{width:100px}}
+@media(max-width:760px){
+  .hero{grid-template-columns:auto 1fr}.ring{display:none}.logo{width:100px}
+  .cols{grid-template-columns:1fr}
+  .goal{grid-template-columns:40px 1fr;}
+  .goal>*:nth-child(n+3){grid-column:1/-1}
+  .me{margin-left:0}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -96,132 +152,256 @@ select.chip{appearance:none;padding-right:14px}
     <img class="logo" id="logo" src="assets/logo.png" alt="Logo Super Creator">
     <div>
       <h1>Quêtes Super Creator</h1>
-      <p class="sub">Les 12 quêtes à prendre pour monter en rang. Suis ta progression, coche-les une à une et vise les 4 750 points.</p>
+      <p class="sub">Règle tes objectifs, glisse le curseur ou tape ton chiffre exact, et suis ta progression vers le rang Super Creator.</p>
     </div>
     <div class="ring" aria-label="Progression globale">
       <svg width="150" height="150" viewBox="0 0 150 150">
         <defs><linearGradient id="g"><stop offset="0" stop-color="#7b3ff0"/><stop offset=".5" stop-color="#ee5bf2"/><stop offset="1" stop-color="#27c6ff"/></linearGradient></defs>
         <circle class="bg" cx="75" cy="75" r="64"/><circle class="fg" id="fg" cx="75" cy="75" r="64" stroke-dasharray="402" stroke-dashoffset="402"/>
       </svg>
-      <div class="c"><b id="pct">0%</b><small id="cnt">0 / 12</small></div>
+      <div class="c"><b id="pct">0%</b><small id="cnt">0 / 0</small></div>
     </div>
   </header>
 
-  <div class="pts"><strong><span id="earned">0</span> / <span id="total">0</span> pts</strong><div class="track"><i id="ptsbar"></i></div></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="quetes" aria-selected="true">Quêtes</button>
+    <button class="tab" role="tab" data-tab="objectifs" aria-selected="false">Mes objectifs</button>
+    <button class="tab" role="tab" data-tab="compte" aria-selected="false">Compte</button>
+    <button class="me" id="me" data-tab="compte" aria-label="Changer de profil"><i id="meI">?</i><span id="meN"></span></button>
+  </nav>
 
-  <div class="controls">
-    <div id="chips" style="display:contents"></div>
-    <input class="search" id="q" type="search" placeholder="Rechercher une quête (touche /)" aria-label="Rechercher">
-    <select class="chip" id="sort" aria-label="Trier">
-      <option value="rec">Ordre conseillé</option>
-      <option value="pts">Plus de points</option>
-      <option value="prog">Plus avancées</option>
-    </select>
-    <button class="chip" id="hide" aria-pressed="false">Masquer terminées</button>
-    <button class="ghost" id="reset">Tout remettre à zéro</button>
-  </div>
+  <!-- ONGLET QUÊTES -->
+  <section id="tab-quetes">
+    <div class="pts"><strong><span id="earned">0</span> / <span id="total">0</span> pts</strong><div class="track"><i id="ptsbar"></i></div></div>
+    <div class="controls">
+      <div id="chips" style="display:contents"></div>
+      <input class="search" id="q" type="search" placeholder="Rechercher une quête (touche /)" aria-label="Rechercher">
+      <select class="chip" id="sort" aria-label="Trier">
+        <option value="rec">Ordre conseillé</option>
+        <option value="pts">Plus de points</option>
+        <option value="prog">Plus avancées</option>
+      </select>
+      <button class="chip" id="hide" aria-pressed="false">Masquer terminées</button>
+      <button class="ghost" id="reset">Remettre ma progression à zéro</button>
+    </div>
+    <main class="grid" id="grid"></main>
+  </section>
 
-  <main class="grid" id="grid"></main>
+  <!-- ONGLET OBJECTIFS -->
+  <section id="tab-objectifs" hidden>
+    <div class="panel">
+      <h2>Mes objectifs</h2>
+      <p class="help">Chaque joueur a des objectifs différents. Change ici le nombre exact demandé pour chaque quête (shorts, vues, durée de visionnage, posts TikTok, spectateurs Twitch…). Tout se met à jour dans l'onglet Quêtes et ta progression est conservée.</p>
+      <div id="goals"></div>
+      <div style="margin-top:14px"><button class="mini" id="goalsReset">Remettre les objectifs d'origine</button></div>
+    </div>
+
+    <div class="panel">
+      <h2>Ajouter une quête</h2>
+      <p class="help">Il manque une quête, par exemple des commentaires ? Crée-la ici avec ton chiffre.</p>
+      <form class="form" id="addForm">
+        <label class="field">Plateforme<select class="sel" id="aP"></select></label>
+        <label class="field" style="flex:1;min-width:200px">Nom de la quête<input class="in" id="aT" maxlength="60" placeholder="Ex. Recevoir 100 commentaires"></label>
+        <label class="field">Type<select class="sel" id="aK"><option value="count">Nombre</option><option value="time">Durée</option></select></label>
+        <label class="field" id="aCountF">Objectif<input class="in num" id="aN" type="number" min="1" value="100"></label>
+        <label class="field" id="aTimeF" hidden>Objectif (h / min)<span class="unit"><input class="in num s" id="aH" type="number" min="0" value="1"> h <input class="in num s" id="aM" type="number" min="0" max="59" value="0"> min</span></label>
+        <label class="field">Points<input class="in num" id="aPts" type="number" min="0" value="100"></label>
+        <button class="go" type="submit">Ajouter la quête</button>
+      </form>
+      <div class="presets" id="presets"></div>
+      <p class="msg" id="addMsg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ONGLET COMPTE -->
+  <section id="tab-compte" hidden>
+    <div class="cols">
+      <div class="panel">
+        <h2>Mes profils</h2>
+        <p class="help">Un profil = un pseudo avec sa propre progression et ses propres objectifs. Plusieurs personnes peuvent partager le même appareil.</p>
+        <div class="plist" id="plist"></div>
+        <form class="form" id="newProf">
+          <label class="field" style="flex:1">Nouveau profil<input class="in" id="npName" maxlength="24" placeholder="Ton pseudo"></label>
+          <button class="go" type="submit">Créer</button>
+        </form>
+        <p class="msg" id="profMsg" role="status"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Retrouver ma progression</h2>
+        <p class="help">Le site n'a pas de serveur : ta progression vit dans ton navigateur. Pour la retrouver sur un autre appareil (ou après avoir vidé ton navigateur), copie ton <b>code de sauvegarde</b> et colle-le là-bas.</p>
+        <label class="field">Mon code de sauvegarde
+          <textarea class="in" id="codeOut" readonly></textarea></label>
+        <div class="row" style="margin:10px 0 18px"><button class="btn" id="copyCode" style="--a:var(--cyan)">Copier le code</button><button class="btn" id="dlFile" style="--a:var(--violet)">Télécharger un fichier</button></div>
+        <label class="field">J'ai déjà un code
+          <textarea class="in" id="codeIn" placeholder="Colle ton code ici (commence par QSC1:)"></textarea></label>
+        <div class="row" style="margin-top:10px"><button class="go" id="loadCode">Retrouver mon compte</button><label class="btn" style="--a:var(--pink);text-align:center;cursor:pointer">Importer un fichier<input type="file" id="loadFile" accept=".json,application/json" hidden></label></div>
+        <p class="msg" id="codeMsg" role="status"></p>
+      </div>
+    </div>
+  </section>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ====== DONNÉES : modifie ici pour ajouter/changer des quêtes ====== */
+/* ====== QUÊTES DE BASE : modifie ici les valeurs par défaut ====== */
 const PLATFORMS = {
   academy:{name:"Creator Academy",mark:"C",color:"#19d3a2"},
   youtube:{name:"YouTube",mark:"YT",color:"#ff3b3b"},
   twitch:{name:"Twitch",mark:"TW",color:"#9146ff"},
   tiktok:{name:"TikTok",mark:"TT",color:"#27c6ff"},
   instagram:{name:"Instagram",mark:"IG",color:"#e1306c"},
-  snapchat:{name:"Snapchat",mark:"SC",color:"#f5d800"}
+  snapchat:{name:"Snapchat",mark:"SC",color:"#f5d800"},
+  other:{name:"Autre",mark:"★",color:"#ff9f43"}
 };
-// type: "count" ou "time" (target en secondes pour "time") ; step = pas des boutons +/−
-const QUESTS = [
-  {id:"aq1",p:"academy",title:"Complete 3 Academy Quizzes",fr:"Terminer 3 quiz de l'Académie",target:3,step:1,pts:100},
-  {id:"aq2",p:"academy",title:"Watch 2 Creator Academy videos",fr:"Regarder 2 vidéos de la Créator Academy",target:2,step:1,pts:250},
-  {id:"aq3",p:"academy",title:"Get a Gold Pen award from a Creator Academy Quiz",fr:"Obtenir un Gold Pen sur un quiz",target:1,step:1,pts:100},
-  {id:"sc1",p:"snapchat",title:"Connect a Snapchat Account",fr:"Connecter un compte Snapchat",target:1,step:1,pts:400},
-  {id:"yt1",p:"youtube",handle:"@GOTEAM-WAI",title:"Post 8 Shorts",fr:"Publier 8 Shorts",target:8,step:1,pts:600},
-  {id:"yt2",p:"youtube",handle:"@GOTEAM-WAI",title:"Get 2,700 new YouTube video views",fr:"Obtenir 2 700 vues YouTube",target:2700,step:300,pts:600},
-  {id:"yt3",p:"youtube",handle:"@GOTEAM-WAI",title:"Increase YouTube video watch time by 6 hours",fr:"Gagner 6 h de temps de visionnage",type:"time",target:21600,step:1800,pts:600},
-  {id:"tw1",p:"twitch",handle:"SYPNOTSI",title:"Stream 3 hours on Twitch",fr:"Streamer 3 h sur Twitch",type:"time",target:10800,step:900,pts:400},
-  {id:"tw2",p:"twitch",handle:"SYPNOTSI",title:"Grow your Twitch peak viewers to 11",fr:"Atteindre 11 spectateurs en pic",target:11,step:1,pts:400},
-  {id:"tw3",p:"twitch",handle:"SYPNOTSI",title:"Get 100 new Twitch followers",fr:"Gagner 100 followers Twitch",target:100,step:10,pts:550},
-  {id:"tt1",p:"tiktok",handle:"SYPNOTSI",title:"Post 10 new TikTok videos",fr:"Publier 10 vidéos TikTok",target:10,step:1,pts:400},
-  {id:"ig1",p:"instagram",handle:"TEAMBOW8",title:"Get 100 new Instagram likes",fr:"Obtenir 100 likes Instagram",target:100,step:10,pts:350}
+// type: "count" (défaut) ou "time" (target en secondes)
+const BASE = [
+  {id:"aq1",p:"academy",title:"Terminer 3 quiz de l'Académie",target:3,pts:100},
+  {id:"aq2",p:"academy",title:"Regarder 2 vidéos de la Créator Academy",target:2,pts:250},
+  {id:"aq3",p:"academy",title:"Obtenir un Gold Pen sur un quiz",target:1,pts:100},
+  {id:"sc1",p:"snapchat",title:"Connecter un compte Snapchat",target:1,pts:400},
+  {id:"yt1",p:"youtube",handle:"@GOTEAM-WAI",title:"Publier des Shorts",target:8,pts:600},
+  {id:"yt2",p:"youtube",handle:"@GOTEAM-WAI",title:"Obtenir des vues YouTube",target:2700,pts:600},
+  {id:"yt3",p:"youtube",handle:"@GOTEAM-WAI",title:"Gagner du temps de visionnage YouTube",type:"time",target:21600,pts:600},
+  {id:"tw1",p:"twitch",handle:"SYPNOTSI",title:"Streamer sur Twitch",type:"time",target:10800,pts:400},
+  {id:"tw2",p:"twitch",handle:"SYPNOTSI",title:"Atteindre un pic de spectateurs Twitch",target:11,pts:400},
+  {id:"tw3",p:"twitch",handle:"SYPNOTSI",title:"Gagner des followers Twitch",target:100,pts:550},
+  {id:"tt1",p:"tiktok",handle:"SYPNOTSI",title:"Publier des vidéos TikTok",target:10,pts:400},
+  {id:"ig1",p:"instagram",handle:"TEAMBOW8",title:"Obtenir des likes Instagram",target:100,pts:350}
 ];
-/* =================================================================== */
+const PRESETS = [
+  {t:"Recevoir des commentaires YouTube",p:"youtube"},{t:"Recevoir des commentaires TikTok",p:"tiktok"},
+  {t:"Gagner des abonnés YouTube",p:"youtube"},{t:"Gagner des abonnés TikTok",p:"tiktok"},
+  {t:"Recevoir des commentaires Instagram",p:"instagram"},{t:"Obtenir des likes TikTok",p:"tiktok"}
+];
+/* =============================================================== */
 
-const KEY="quetes-super-creator-v1";
-let prog={}, filter="all";
-try{prog=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+const KEY="quetes-super-creator-v2", OLD="quetes-super-creator-v1";
 const $=s=>document.querySelector(s);
-const fmt=(q,v)=>q.type==="time"?`${String(Math.floor(v/3600)).padStart(2,"0")}:${String(Math.floor(v%3600/60)).padStart(2,"0")}`:v.toLocaleString("fr-FR");
-const get=q=>Math.min(q.target,prog[q.id]||0);
-const isDone=q=>get(q)>=q.target;
-const TOTAL=QUESTS.reduce((s,q)=>s+q.pts,0);
-$("#total").textContent=TOTAL.toLocaleString("fr-FR");
+let filter="all";
 
-/* chips */
+/* ---------- état & profils ---------- */
+const blank=()=>({prog:{},ov:{},custom:[]});
+let S={cur:"Joueur",profiles:{Joueur:blank()}};
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw)S=JSON.parse(raw);
+  else{const o=localStorage.getItem(OLD);if(o)S.profiles.Joueur.prog=JSON.parse(o)}
+}catch(e){}
+if(!S.profiles||!S.profiles[S.cur]){S={cur:"Joueur",profiles:{Joueur:blank()}}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>S.profiles[S.cur];
+
+/* ---------- quêtes effectives ---------- */
+function niceStep(q){
+  if(q.type==="time"){const r=q.target/6;return [3600,1800,900,300].find(s=>s<=r)||300}
+  const r=q.target/10;return [1000,500,250,100,50,25,10,5,1].find(s=>s<=r)||1;
+}
+const quests=()=>[...BASE.map(b=>({...b,...(P().ov[b.id]||{})})),...P().custom].map(q=>({...q,step:niceStep(q)}));
+const get=q=>Math.min(q.target,Math.max(0,P().prog[q.id]||0));
+const isDone=q=>get(q)>=q.target;
+const fmt=(q,v)=>q.type==="time"?`${Math.floor(v/3600)} h ${String(Math.floor(v%3600/60)).padStart(2,"0")}`:v.toLocaleString("fr-FR");
+
+/* ---------- onglets ---------- */
+function showTab(t){
+  ["quetes","objectifs","compte"].forEach(k=>{$("#tab-"+k).hidden=k!==t});
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  if(t==="objectifs")renderGoals();
+  if(t==="compte")renderAccount();
+  history.replaceState(null,"","#"+t);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
+
+/* ---------- filtres ---------- */
 function renderChips(){
-  const counts={all:QUESTS.length};QUESTS.forEach(q=>counts[q.p]=(counts[q.p]||0)+1);
+  const Q=quests(),counts={all:Q.length};Q.forEach(q=>counts[q.p]=(counts[q.p]||0)+1);
+  if(filter!=="all"&&!counts[filter])filter="all";
   const keys=["all",...Object.keys(PLATFORMS).filter(k=>counts[k])];
   $("#chips").innerHTML=keys.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${k===filter}">${k==="all"?"Toutes":PLATFORMS[k].name}<span>${counts[k]}</span></button>`).join("");
 }
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;renderChips();renderGrid()});
 
-/* grid */
+/* ---------- cartes ---------- */
 function visible(){
   const t=$("#q").value.trim().toLowerCase(),hide=$("#hide").getAttribute("aria-pressed")==="true";
-  let l=QUESTS.filter(q=>(filter==="all"||q.p===filter)&&(!hide||!isDone(q))&&(!t||(q.title+q.fr+PLATFORMS[q.p].name).toLowerCase().includes(t)));
+  let l=quests().filter(q=>(filter==="all"||q.p===filter)&&(!hide||!isDone(q))&&(!t||(q.title+PLATFORMS[q.p].name).toLowerCase().includes(t)));
   const s=$("#sort").value;
   if(s==="pts")l=[...l].sort((a,b)=>b.pts-a.pts);
   if(s==="prog")l=[...l].sort((a,b)=>get(b)/b.target-get(a)/a.target);
   return l;
 }
+function inputsHTML(q,v){
+  if(q.type==="time"){
+    const h=Math.floor(v/3600),m=Math.floor(v%3600/60);
+    return `<input class="slider" data-k="slider" type="range" min="0" max="${q.target}" step="60" value="${v}" style="--p:${v/q.target*100}%" aria-label="Durée atteinte">
+    <div class="entry">J'ai fait <input class="num s" data-k="h" type="number" min="0" value="${h}" aria-label="Heures"> h <input class="num s" data-k="m" type="number" min="0" max="59" value="${m}" aria-label="Minutes"> min <span>sur ${fmt(q,q.target)}</span></div>`;
+  }
+  return `<input class="slider" data-k="slider" type="range" min="0" max="${q.target}" step="1" value="${v}" style="--p:${v/q.target*100}%" aria-label="Valeur atteinte">
+    <div class="entry">J'en ai <input class="num" data-k="num" type="number" min="0" max="${q.target}" value="${v}" aria-label="Valeur exacte"> <span>sur ${fmt(q,q.target)}</span></div>`;
+}
 function cardHTML(q){
-  const P=PLATFORMS[q.p],v=get(q),pc=v/q.target*100,d=isDone(q);
-  return `<article class="card ${d?"done":""}" data-id="${q.id}" style="--a:${P.color}">
-    <div class="top"><div class="badge" style="${q.p==="snapchat"?"color:#111":""}">${P.mark}</div>
-      <div><div class="who">${P.name}${q.handle?" · "+q.handle:""}</div><div class="title">${q.fr}</div></div>
+  const P_=PLATFORMS[q.p]||PLATFORMS.other,v=get(q),pc=v/q.target*100,d=isDone(q);
+  return `<article class="card ${d?"done":""}" data-id="${q.id}" style="--a:${P_.color}">
+    <div class="top"><div class="badge" style="${q.p==="snapchat"?"color:#111":""}">${P_.mark}</div>
+      <div><div class="who">${P_.name}${q.handle?" · "+q.handle:""}</div><div class="title">${esc(q.title)}</div></div>
       <div class="pill">+${q.pts}</div></div>
     <div class="prog"><span><b>${fmt(q,v)}</b> / ${fmt(q,q.target)}</span><span>${Math.round(pc)}%</span></div>
     <div class="bar"><i style="width:${pc}%"></i></div>
+    ${inputsHTML(q,v)}
     <div class="row"><button class="btn sm" data-a="-" aria-label="Moins">−</button>
-      <button class="btn" data-a="+">+ ${fmt(q,q.step)}${q.type==="time"?" h":""}</button>
+      <button class="btn" data-a="+">+ ${q.type==="time"?fmt(q,q.step):q.step.toLocaleString("fr-FR")}</button>
       <button class="btn fin" data-a="done">${d?"Terminée ✓":"Terminer"}</button></div>
   </article>`;
 }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderGrid(){
   const l=visible();
-  $("#grid").innerHTML=l.length?l.map(cardHTML).join(""):`<p class="empty">Aucune quête ici. Change de filtre ou vide la recherche.</p>`;
-}
-function updateCard(q){
-  const el=document.querySelector(`[data-id="${q.id}"]`);if(!el)return;
-  const tmp=document.createElement("div");tmp.innerHTML=cardHTML(q);const n=tmp.firstElementChild;
-  // mise à jour douce pour garder les animations de la barre
-  el.className=n.className;
-  el.querySelector(".prog").innerHTML=n.querySelector(".prog").innerHTML;
-  el.querySelector(".bar i").style.width=n.querySelector(".bar i").style.width;
-  el.querySelector(".fin").textContent=n.querySelector(".fin").textContent;
+  $("#grid").innerHTML=l.length?l.map(cardHTML).join(""):`<p class="empty">Aucune quête ici. Change de filtre, vide la recherche ou ajoute une quête dans « Mes objectifs ».</p>`;
 }
 
-/* stats */
+/* met à jour une carte sans la reconstruire (le curseur reste fluide) */
+function syncCard(q,except){
+  const el=document.querySelector(`[data-id="${q.id}"]`);if(!el)return;
+  const v=get(q),pc=v/q.target*100;
+  el.classList.toggle("done",v>=q.target);
+  el.querySelector(".prog").innerHTML=`<span><b>${fmt(q,v)}</b> / ${fmt(q,q.target)}</span><span>${Math.round(pc)}%</span>`;
+  el.querySelector(".bar i").style.width=pc+"%";
+  el.querySelector(".fin").textContent=v>=q.target?"Terminée ✓":"Terminer";
+  const set=(k,val)=>{const i=el.querySelector(`[data-k="${k}"]`);if(i&&i!==except)i.value=val};
+  const sl=el.querySelector('[data-k="slider"]');
+  if(sl&&sl!==except)sl.value=v;
+  if(sl)sl.style.setProperty("--p",pc+"%");
+  set("num",v);set("h",Math.floor(v/3600));set("m",Math.floor(v%3600/60));
+}
+function setProgress(q,val,except){
+  const was=isDone(q);
+  P().prog[q.id]=Math.min(q.target,Math.max(0,Math.round(val)||0));
+  save();syncCard(q,except);
+  if(!was&&isDone(q)){
+    const el=document.querySelector(`[data-id="${q.id}"]`);
+    if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,(PLATFORMS[q.p]||PLATFORMS.other).color)}
+    toast(`Quête terminée : +${q.pts} pts`);
+  }
+  const n=stats();
+  if(n===quests().length&&!was&&isDone(q))toast("Toutes les quêtes sont terminées. Bravo, Super Creator !");
+}
+const qOf=el=>quests().find(x=>x.id===el.closest(".card").dataset.id);
+
+/* ---------- stats ---------- */
 let shown=0;
 function stats(){
-  const earned=QUESTS.filter(isDone).reduce((s,q)=>s+q.pts,0);
-  const n=QUESTS.filter(isDone).length,pc=Math.round(earned/TOTAL*100);
-  // compteur animé
+  const Q=quests(),TOTAL=Q.reduce((s,q)=>s+q.pts,0)||1;
+  const earned=Q.filter(isDone).reduce((s,q)=>s+q.pts,0),n=Q.filter(isDone).length,pc=Math.round(earned/TOTAL*100);
   const from=shown,t0=performance.now();
   (function tick(t){const k=Math.min(1,(t-t0)/700);shown=Math.round(from+(earned-from)*k);$("#earned").textContent=shown.toLocaleString("fr-FR");if(k<1)requestAnimationFrame(tick)})(t0);
+  $("#total").textContent=Q.reduce((s,q)=>s+q.pts,0).toLocaleString("fr-FR");
   $("#ptsbar").style.width=pc+"%";
   $("#fg").style.strokeDashoffset=402*(1-earned/TOTAL);
-  $("#pct").textContent=pc+"%";$("#cnt").textContent=`${n} / ${QUESTS.length}`;
+  $("#pct").textContent=pc+"%";$("#cnt").textContent=`${n} / ${Q.length}`;
   return n;
 }
 
-/* effets */
+/* ---------- effets ---------- */
 function burst(x,y,color){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   for(let i=0;i<22;i++){
@@ -231,32 +411,46 @@ function burst(x,y,color){
     p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+40}px) scale(0)`,opacity:0}],{duration:800+Math.random()*400,easing:"cubic-bezier(.1,.7,.3,1)"}).onfinish=()=>p.remove();
   }
 }
-let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+function say(sel,m,ok){const e=$(sel);e.textContent=m;e.className="msg "+(ok?"ok":"bad")}
 
-/* actions */
+/* ---------- interactions cartes ---------- */
 $("#grid").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
-  const card=b.closest(".card"),q=QUESTS.find(x=>x.id===card.dataset.id),was=isDone(q);
-  if(b.dataset.a==="+")prog[q.id]=Math.min(q.target,get(q)+q.step);
-  if(b.dataset.a==="-")prog[q.id]=Math.max(0,get(q)-q.step);
-  if(b.dataset.a==="done")prog[q.id]=was?0:q.target;
-  save();updateCard(q);
-  if(!was&&isDone(q)){const r=card.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,PLATFORMS[q.p].color);toast(`Quête terminée : +${q.pts} pts`)}
-  const n=stats();
-  if(n===QUESTS.length&&!was)toast("Toutes les quêtes sont terminées. Bravo, Super Creator !");
+  const card=b.closest(".card"),q=qOf(b),v=get(q);
+  if(b.dataset.a==="+")setProgress(q,v+q.step);
+  if(b.dataset.a==="-")setProgress(q,v-q.step);
+  if(b.dataset.a==="done")setProgress(q,isDone(q)?0:q.target);
   if($("#hide").getAttribute("aria-pressed")==="true"&&isDone(q)){card.classList.add("out");setTimeout(renderGrid,260)}
 });
+// saisie en direct : curseur + champs
+$("#grid").addEventListener("input",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const q=qOf(e.target),card=e.target.closest(".card");
+  if(k==="slider")setProgress(q,+e.target.value,e.target);
+  if(k==="num")setProgress(q,+e.target.value,e.target);
+  if(k==="h"||k==="m"){
+    const h=+card.querySelector('[data-k="h"]').value||0,m=+card.querySelector('[data-k="m"]').value||0;
+    setProgress(q,h*3600+m*60,e.target);
+  }
+});
+// à la fin de la saisie : remet les champs au propre
+$("#grid").addEventListener("change",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  syncCard(qOf(e.target));
+  if($("#hide").getAttribute("aria-pressed")==="true"&&isDone(qOf(e.target)))setTimeout(renderGrid,300);
+});
 
-/* effet 3D + halo qui suit la souris */
+/* effet 3D + halo */
 $("#grid").addEventListener("pointermove",e=>{
-  const c=e.target.closest(".card");if(!c||e.pointerType==="touch")return;
+  const c=e.target.closest(".card");if(!c||e.pointerType==="touch"||e.target.closest("input"))return;
   const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
   c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%");
-  c.style.transform=`perspective(700px) rotateX(${(.5-y)*7}deg) rotateY(${(x-.5)*7}deg) translateY(-3px)`;
+  c.style.transform=`perspective(700px) rotateX(${(.5-y)*6}deg) rotateY(${(x-.5)*6}deg) translateY(-3px)`;
 });
-$("#grid").addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c)c.style.transform=""});
+$("#grid").addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))c.style.transform=""});
 
-/* logo : suit la souris, clic = petit tour */
+/* logo */
 document.addEventListener("pointermove",e=>{
   const x=(e.clientX/innerWidth-.5)*2,y=(e.clientY/innerHeight-.5)*2;
   $("#logo").style.transform=`perspective(500px) rotateY(${x*14}deg) rotateX(${-y*10}deg)`;
@@ -272,12 +466,147 @@ $("#sort").addEventListener("change",renderGrid);
 $("#hide").addEventListener("click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");renderGrid()});
 let armed=false;
 $("#reset").addEventListener("click",e=>{
-  if(!armed){armed=true;e.target.textContent="Clique encore pour confirmer";setTimeout(()=>{armed=false;e.target.textContent="Tout remettre à zéro"},3000);return}
-  prog={};save();armed=false;e.target.textContent="Tout remettre à zéro";renderGrid();stats();toast("Progression remise à zéro");
+  const b=e.currentTarget;
+  if(!armed){armed=true;b.textContent="Clique encore pour confirmer";setTimeout(()=>{armed=false;b.textContent="Remettre ma progression à zéro"},3000);return}
+  P().prog={};save();armed=false;b.textContent="Remettre ma progression à zéro";renderGrid();stats();toast("Progression remise à zéro");
 });
-document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("#q")){e.preventDefault();$("#q").focus()}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();showTab("quetes");$("#q").focus()}
+});
 
-renderChips();renderGrid();stats();
+/* ---------- ONGLET OBJECTIFS ---------- */
+function targetFields(q){
+  if(q.type==="time"){
+    const h=Math.floor(q.target/3600),m=Math.floor(q.target%3600/60);
+    return `<span class="unit"><input class="in num s" data-g="h" type="number" min="0" value="${h}" aria-label="Heures"> h <input class="in num s" data-g="m" type="number" min="0" max="59" value="${m}" aria-label="Minutes"> min</span>`;
+  }
+  return `<span class="unit"><input class="in num" data-g="n" type="number" min="1" value="${q.target}" aria-label="Objectif"></span>`;
+}
+function renderGoals(){
+  $("#goals").innerHTML=quests().map(q=>{
+    const P_=PLATFORMS[q.p]||PLATFORMS.other,custom=!BASE.some(b=>b.id===q.id),changed=!custom&&P().ov[q.id];
+    return `<div class="goal" data-id="${q.id}" style="--a:${P_.color}">
+      <div class="badge" style="${q.p==="snapchat"?"color:#111":""}">${P_.mark}</div>
+      <div><div class="title">${esc(q.title)}${custom?'<span class="tag">perso</span>':""}</div><div class="who">${P_.name}${q.handle?" · "+q.handle:""}</div></div>
+      ${targetFields(q)}
+      <span class="unit"><input class="in num s" data-g="pts" type="number" min="0" value="${q.pts}" aria-label="Points"> pts</span>
+      <span>${custom?'<button class="mini danger" data-g-del>Supprimer</button>':changed?'<button class="mini" data-g-undo>Valeur d\'origine</button>':""}</span>
+    </div>`}).join("");
+}
+function saveGoal(row){
+  const id=row.dataset.id,q=quests().find(x=>x.id===id);if(!q)return;
+  let target;
+  if(q.type==="time")target=(+row.querySelector('[data-g="h"]').value||0)*3600+(+row.querySelector('[data-g="m"]').value||0)*60;
+  else target=+row.querySelector('[data-g="n"]').value||0;
+  target=Math.max(q.type==="time"?60:1,Math.round(target));
+  const pts=Math.max(0,Math.round(+row.querySelector('[data-g="pts"]').value||0));
+  const c=P().custom.find(x=>x.id===id);
+  if(c){c.target=target;c.pts=pts}else P().ov[id]={target,pts};
+  if((P().prog[id]||0)>target)P().prog[id]=target;
+  save();renderChips();renderGrid();stats();
+}
+$("#goals").addEventListener("change",e=>{
+  if(!e.target.dataset.g)return;
+  saveGoal(e.target.closest(".goal"));
+  // affiche le bouton "valeur d'origine" sans casser le focus
+  const row=e.target.closest(".goal"),last=row.lastElementChild;
+  if(BASE.some(b=>b.id===row.dataset.id)&&!last.firstElementChild)last.innerHTML='<button class="mini" data-g-undo>Valeur d\'origine</button>';
+  toast("Objectif enregistré");
+});
+$("#goals").addEventListener("click",e=>{
+  const row=e.target.closest(".goal");if(!row)return;
+  const id=row.dataset.id;
+  if(e.target.closest("[data-g-undo]")){delete P().ov[id];save();renderGoals();renderChips();renderGrid();stats();toast("Valeur d'origine rétablie")}
+  if(e.target.closest("[data-g-del]")){P().custom=P().custom.filter(x=>x.id!==id);delete P().prog[id];save();renderGoals();renderChips();renderGrid();stats();toast("Quête supprimée")}
+});
+$("#goalsReset").addEventListener("click",()=>{P().ov={};save();renderGoals();renderChips();renderGrid();stats();toast("Objectifs d'origine rétablis")});
+
+// formulaire d'ajout
+$("#aP").innerHTML=Object.entries(PLATFORMS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");
+$("#aK").addEventListener("change",()=>{const t=$("#aK").value==="time";$("#aCountF").hidden=t;$("#aTimeF").hidden=!t});
+$("#presets").innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip" data-pre="${i}">${p.t}</button>`).join("");
+$("#presets").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(!b)return;const p=PRESETS[b.dataset.pre];$("#aT").value=p.t;$("#aP").value=p.p;$("#aK").value="count";$("#aK").dispatchEvent(new Event("change"));$("#aN").focus()});
+$("#addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const title=$("#aT").value.trim(),time=$("#aK").value==="time";
+  const target=time?(+$("#aH").value||0)*3600+(+$("#aM").value||0)*60:+$("#aN").value;
+  if(!title)return say("#addMsg","Donne un nom à ta quête.",false);
+  if(!(target>0))return say("#addMsg","L'objectif doit être supérieur à 0.",false);
+  P().custom.push({id:"c"+Date.now().toString(36),p:$("#aP").value,title,type:time?"time":"count",target:Math.round(target),pts:Math.max(0,Math.round(+$("#aPts").value||0))});
+  save();$("#aT").value="";say("#addMsg",`« ${title} » ajoutée. Retrouve-la dans l'onglet Quêtes.`,true);
+  renderGoals();renderChips();renderGrid();stats();
+});
+
+/* ---------- ONGLET COMPTE ---------- */
+const enc=o=>"QSC1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^QSC1:/,"")))));
+const clean=n=>String(n||"").trim().replace(/\s+/g," ").slice(0,24);
+function renderMe(){const n=S.cur;$("#meN").textContent=n;$("#meI").textContent=n.charAt(0).toUpperCase()}
+function renderAccount(){
+  $("#plist").innerHTML=Object.keys(S.profiles).map(n=>`<div class="prof ${n===S.cur?"on":""}"><b>${esc(n)}</b>
+    ${n===S.cur?'<span class="who">actif</span>':`<button class="mini" data-sw="${esc(n)}">Utiliser</button>`}
+    ${Object.keys(S.profiles).length>1?`<button class="mini danger" data-rm="${esc(n)}" aria-label="Supprimer ${esc(n)}">×</button>`:""}</div>`).join("");
+  $("#codeOut").value=enc({name:S.cur,data:P()});
+  renderMe();
+}
+function switchTo(n){S.cur=n;save();shown=0;renderAll();renderAccount();toast(`Profil « ${n} » chargé`)}
+let rmArm="";
+$("#plist").addEventListener("click",e=>{
+  const sw=e.target.closest("[data-sw]"),rm=e.target.closest("[data-rm]");
+  if(sw)switchTo(sw.dataset.sw);
+  if(rm){
+    const n=rm.dataset.rm;
+    if(rmArm!==n){rmArm=n;rm.textContent="Confirmer ?";setTimeout(()=>{rmArm="";rm.textContent="×"},3000);return}
+    delete S.profiles[n];rmArm="";
+    if(S.cur===n)S.cur=Object.keys(S.profiles)[0];
+    save();renderAll();renderAccount();toast(`Profil « ${n} » supprimé`);
+  }
+});
+$("#newProf").addEventListener("submit",e=>{
+  e.preventDefault();const n=clean($("#npName").value);
+  if(!n)return say("#profMsg","Écris un pseudo.",false);
+  if(S.profiles[n])return say("#profMsg","Ce pseudo existe déjà sur cet appareil.",false);
+  S.profiles[n]=blank();$("#npName").value="";say("#profMsg","",true);switchTo(n);
+});
+$("#copyCode").addEventListener("click",async()=>{
+  const t=$("#codeOut");
+  try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}
+  say("#codeMsg","Code copié. Garde-le dans tes notes ou envoie-le toi-même.",true);
+});
+$("#dlFile").addEventListener("click",()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));
+  a.download="quetes-super-creator-sauvegarde.json";a.click();URL.revokeObjectURL(a.href);
+  say("#codeMsg","Fichier téléchargé (tous tes profils).",true);
+});
+function importProfile(name,data){
+  const n=clean(name)||"Joueur";
+  S.profiles[n]={prog:data.prog||{},ov:data.ov||{},custom:Array.isArray(data.custom)?data.custom:[]};
+  return n;
+}
+$("#loadCode").addEventListener("click",()=>{
+  try{
+    const o=dec($("#codeIn").value);if(!o||!o.data)throw 0;
+    const n=importProfile(o.name,o.data);$("#codeIn").value="";
+    switchTo(n);say("#codeMsg",`Profil « ${n} » retrouvé avec sa progression.`,true);
+  }catch(e){say("#codeMsg","Code invalide. Copie-le en entier, en commençant par QSC1:",false)}
+});
+$("#loadFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const o=JSON.parse(r.result);if(!o.profiles)throw 0;
+    Object.entries(o.profiles).forEach(([n,d])=>importProfile(n,d));
+    switchTo(o.cur&&S.profiles[clean(o.cur)]?clean(o.cur):Object.keys(S.profiles)[0]);
+    say("#codeMsg","Sauvegarde importée.",true);
+  }catch(err){say("#codeMsg","Ce fichier n'est pas une sauvegarde valide.",false)}e.target.value=""};
+  r.readAsText(f);
+});
+
+/* ---------- démarrage ---------- */
+function renderAll(){renderChips();renderGrid();stats();renderMe()}
+renderAll();
+const h=location.hash.slice(1);if(["objectifs","compte"].includes(h))showTab(h);
 </script>
 </body>
 </html>
