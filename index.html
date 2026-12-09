@@ -170,6 +170,19 @@ svg.svgi{width:100%;height:100%;display:block;border-radius:inherit}
 .banner .cbtn{display:flex;gap:8px}
 .banner .yes{background:#fff;color:#2a0f66;border:0;border-radius:10px;padding:8px 16px;font-weight:800;cursor:pointer}
 .banner .no{background:#0003;border:1px solid #fff5;border-radius:10px;padding:8px 12px;color:#fff;cursor:pointer}
+@media(max-width:900px){.controls{position:static;padding:0;background:none}}
+.devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-bottom:18px}
+.devs .panel{margin:0}
+.dev.mine{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.mytag{font-size:.7rem;background:var(--cyan);color:#041b26;border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:middle;font-weight:800}
+.dev ol{padding-left:22px;display:flex;flex-direction:column;gap:9px;line-height:1.45}
+.dev ol li::marker{color:var(--pink);font-weight:800}
+.dev .note{margin-top:12px;color:var(--mute);font-size:.85rem;line-height:1.4}
+.tw{overflow-x:auto}
+table.cmp{width:100%;border-collapse:collapse;min-width:520px}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:.92rem;vertical-align:top}
+.cmp th{color:var(--mute);font-weight:600}
+.st.ok{color:var(--ok)}.st.mid{color:#ffb347}.st.no{color:var(--bad)}
 .pop{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:var(--panel2);border:1px solid var(--pink);padding:12px 20px;border-radius:99px;transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:60;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
@@ -213,6 +226,7 @@ svg.svgi{width:100%;height:100%;display:block;border-radius:inherit}
     <button class="tab" role="tab" data-tab="quetes" aria-selected="true">Quêtes</button>
     <button class="tab" role="tab" data-tab="objectifs" aria-selected="false">Mes objectifs</button>
     <button class="tab" role="tab" data-tab="compte" aria-selected="false">Compte</button>
+    <button class="tab" role="tab" data-tab="installer" id="tabInstall" aria-selected="false">Installer l'app</button>
     <button class="me" id="me" data-tab="compte" aria-label="Changer de profil"><i id="meI">?</i><span id="meN"></span></button>
   </nav>
 
@@ -290,10 +304,70 @@ svg.svgi{width:100%;height:100%;display:block;border-radius:inherit}
         <p class="msg" id="codeMsg" role="status"></p>
       </div>
     </div>
+  </section>
+
+  <!-- ONGLET INSTALLER -->
+  <section id="tab-installer" hidden>
     <div class="panel">
-      <h2>Application</h2>
+      <h2>Installer l'application</h2>
+      <p class="help">C'est gratuit et sans Play Store ni App Store : l'application s'installe directement depuis ton navigateur. Tu obtiens une icône sur ton écran d'accueil, un affichage plein écran, un accès même sans connexion, et les mises à jour se font toutes seules.</p>
       <p class="help" id="appHelp"></p>
-      <button class="go" id="appBtn" hidden>Installer l'application</button>
+      <button class="go" id="appBtn" hidden>Installer maintenant</button>
+    </div>
+
+    <div class="devs">
+      <div class="panel dev" data-dev="android">
+        <h2>Android<span class="mytag" hidden>Ton appareil</span></h2>
+        <p class="help">Téléphones et tablettes</p>
+        <ol>
+          <li>Ouvre le site avec <b>Chrome</b> (ou Edge, Samsung Internet).</li>
+          <li>Si le bandeau violet « Installe l'application » apparaît, touche <b>Installer</b>.</li>
+          <li>Sinon, touche le menu du navigateur (<b>⋮</b> ou <b>≡</b>).</li>
+          <li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li>
+          <li>Confirme : l'icône apparaît sur ton écran.</li>
+        </ol>
+      </div>
+      <div class="panel dev" data-dev="iphone">
+        <h2>iPhone et iPad<span class="mytag" hidden>Ton appareil</span></h2>
+        <p class="help">Installation manuelle (Apple n'autorise pas le bouton automatique)</p>
+        <ol>
+          <li>Ouvre le site dans <b>Safari</b>.</li>
+          <li>Touche <b>Partager</b> (le carré avec une flèche vers le haut), en bas de l'écran, ou en haut sur iPad.</li>
+          <li>Fais défiler et touche <b>« Sur l'écran d'accueil »</b>.</li>
+          <li>Touche <b>Ajouter</b> : l'icône apparaît sur ton écran d'accueil.</li>
+        </ol>
+        <p class="note">Avec Chrome ou Edge sur iPhone, le menu Partager propose aussi « Sur l'écran d'accueil » sur les iOS récents (16.4 ou plus).</p>
+      </div>
+      <div class="panel dev" data-dev="desktop">
+        <h2>Ordinateur<span class="mytag" hidden>Ton appareil</span></h2>
+        <p class="help">Windows, Mac, Linux, Chromebook</p>
+        <ol>
+          <li>Ouvre le site avec <b>Chrome</b> ou <b>Edge</b>.</li>
+          <li>Clique sur <b>Installer</b> dans le bandeau violet, ou sur l'<b>icône d'installation</b> à droite de la barre d'adresse.</li>
+          <li>Sinon, ouvre le menu du navigateur : <b>« Installer la page en tant qu'application »</b> (Chrome) ou <b>Applications &gt; « Installer ce site en tant qu'application »</b> (Edge).</li>
+          <li>Confirme : l'application s'ouvre dans sa propre fenêtre.</li>
+        </ol>
+        <p class="note">Sur Mac avec Safari 17 ou plus : menu <b>Fichier &gt; Ajouter au Dock</b>.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Navigateurs et appareils compatibles</h2>
+      <div class="tw"><table class="cmp">
+        <thead><tr><th>Appareil</th><th>Navigateur</th><th>Installation</th></tr></thead>
+        <tbody>
+          <tr><td>Android</td><td>Chrome</td><td class="st ok">✓ Oui, avec bandeau automatique</td></tr>
+          <tr><td>Android</td><td>Edge, Samsung Internet, Opera</td><td class="st ok">✓ Oui, via le menu</td></tr>
+          <tr><td>Android</td><td>Firefox</td><td class="st mid">~ Ajout à l'écran d'accueil (simple raccourci)</td></tr>
+          <tr><td>iPhone, iPad</td><td>Safari</td><td class="st ok">✓ Oui, à la main via Partager</td></tr>
+          <tr><td>iPhone, iPad</td><td>Chrome, Edge</td><td class="st mid">~ Possible via Partager (iOS 16.4 ou plus)</td></tr>
+          <tr><td>Windows, Linux, Chromebook</td><td>Chrome, Edge, Brave</td><td class="st ok">✓ Oui</td></tr>
+          <tr><td>Mac</td><td>Chrome, Edge</td><td class="st ok">✓ Oui</td></tr>
+          <tr><td>Mac</td><td>Safari 17 ou plus</td><td class="st ok">✓ Oui, « Ajouter au Dock »</td></tr>
+          <tr><td>Ordinateur</td><td>Firefox</td><td class="st no">✗ Pas d'installation, mais le site marche normalement dans le navigateur</td></tr>
+        </tbody>
+      </table></div>
+      <p class="help" style="margin:14px 0 0">Les noms exacts des menus peuvent varier un peu selon la version du navigateur. Garde ton navigateur à jour pour que l'installation soit proposée.</p>
     </div>
   </section>
 </div>
@@ -380,7 +454,8 @@ const fmt=(q,v)=>q.type==="time"?`${Math.floor(v/3600)} h ${String(Math.floor(v%
 
 /* ---------- onglets ---------- */
 function showTab(t){
-  ["quetes","objectifs","compte"].forEach(k=>{$("#tab-"+k).hidden=k!==t});
+  if(t==="installer"&&standalone())t="quetes";
+  ["quetes","objectifs","compte","installer"].forEach(k=>{$("#tab-"+k).hidden=k!==t});
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
   if(t==="objectifs")renderGoals();
   if(t==="compte")renderAccount();
@@ -779,14 +854,19 @@ window.addEventListener("beforeinstallprompt",e=>{
   if(!snoozed()&&!standalone())showBar("<b>Installe l'application</b> : icône sur ton écran, plein écran, et ça marche même sans connexion.","Installer",doInstall,snooze);
 });
 window.addEventListener("appinstalled",()=>{dip=null;hideBar();renderAppPanel();toast("Application installée")});
-if(isIOS&&!standalone()&&!snoozed())showBar("<b>Installe l'application</b> : touche <b>Partager</b> puis <b>« Sur l'écran d'accueil »</b>.","",null,snooze);
+if(isIOS&&!standalone()&&!snoozed())showBar("<b>Installe l'application</b> : touche <b>Partager</b> puis <b>« Sur l'écran d'accueil »</b>.","Voir comment",()=>{hideBar();showTab("installer")},snooze);
 function renderAppPanel(){
   const h=$("#appHelp"),b=$("#appBtn");b.hidden=true;
-  if(standalone())h.textContent="Tu utilises déjà l'application installée. Elle se met à jour toute seule : à chaque ouverture, tu vois la dernière version du site.";
-  else if(dip){h.textContent="Installe le site comme une vraie application : icône sur l'écran d'accueil, plein écran, et accès même sans connexion. C'est gratuit, sans store, et les mises à jour sont automatiques.";b.hidden=false}
-  else if(isIOS)h.innerHTML="Sur iPhone ou iPad : touche le bouton <b>Partager</b> de Safari, puis <b>« Sur l'écran d'accueil »</b>. L'icône apparaît comme une application.";
-  else h.textContent="Pour installer l'application, ouvre ce site avec Chrome ou Edge (ordinateur et Android), ou avec Safari (iPhone). Si tu l'as déjà installée, ouvre-la depuis ton écran d'accueil ou ton menu des applications.";
+  if(standalone())h.textContent="Tu utilises déjà l'application installée. Elle se met à jour toute seule à chaque ouverture.";
+  else if(dip){h.textContent="Ton navigateur est prêt : touche le bouton ci-dessous pour installer l'application en un clic.";b.hidden=false}
+  else if(isIOS)h.textContent="Tu es sur iPhone ou iPad : suis les étapes « iPhone et iPad » ci-dessous.";
+  else h.textContent="Suis les étapes de ton appareil ci-dessous. Si le bouton d'installation n'apparaît pas, utilise le menu de ton navigateur.";
 }
+// met en avant l'appareil de la personne, cache l'onglet une fois l'app installée
+const myDev=isIOS?"iphone":/android/i.test(navigator.userAgent)?"android":"desktop";
+document.querySelectorAll(".dev").forEach(el=>{if(el.dataset.dev===myDev){el.classList.add("mine");el.style.order="-1";el.querySelector(".mytag").hidden=false}});
+$("#tabInstall").hidden=standalone();
+renderAppPanel();
 $("#appBtn").addEventListener("click",doInstall);
 
 // service worker : c'est lui qui rend l'application installable et utilisable hors ligne
@@ -809,7 +889,7 @@ document.addEventListener("visibilitychange",async()=>{
 /* ---------- démarrage ---------- */
 function renderAll(){renderChips();renderGrid();stats();renderMe();renderPicker()}
 renderAll();
-const h=location.hash.slice(1);if(["objectifs","compte"].includes(h))showTab(h);
+const h=location.hash.slice(1);if(["objectifs","compte","installer"].includes(h))showTab(h);
 </script>
 </body>
 </html>
