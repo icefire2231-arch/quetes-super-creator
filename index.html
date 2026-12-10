@@ -255,6 +255,33 @@ label.sw input{width:20px;height:20px;accent-color:var(--pink);flex:none}
 .mact .in{flex:1;min-width:150px}
 details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 details.adv summary{cursor:pointer;font-weight:600}
+.av{position:relative;flex:none;width:44px;height:44px;display:block}
+.av.l{width:46px;height:46px}
+.av>img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--a);background:#0006;display:block}
+.av .avb{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 2px var(--panel)}
+.av .avb .svgi{width:100%;height:100%;border-radius:6px}
+.season{--s1:#2a1170;--s2:#6a2bd1;--s3:#c04bf0;position:relative;overflow:hidden;isolation:isolate;border-radius:22px;padding:18px 20px 16px;margin:20px 0 4px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border:1px solid #ffffff24;background:linear-gradient(160deg,var(--s1),var(--s2) 58%,var(--s3));box-shadow:0 18px 50px -22px var(--s2)}
+.season.t-bleu{--s1:#0b2a7a;--s2:#1b74e4;--s3:#5fd0ff}
+.season.t-vert{--s1:#06402e;--s2:#17a06b;--s3:#7ff0b0}
+.season.t-orange{--s1:#6a1f05;--s2:#e0661a;--s3:#ffc15a}
+.season.t-rouge{--s1:#5a0716;--s2:#d3213f;--s3:#ff8a9c}
+.sbg{position:absolute;inset:0;z-index:-3;background-size:cover;background-position:center}
+.sbg.img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0420cc,#0a042000 70%)}
+.sart{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 12%,#fff9,transparent),radial-gradient(2px 2px at 48% 28%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 14%,#fff9,transparent),radial-gradient(2px 2px at 86% 36%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 46%,#fff8,transparent),radial-gradient(1.5px 1.5px at 74% 52%,#fff8,transparent)}
+.moon{position:absolute;right:9%;top:14%;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fff,#fbe6ff 55%,#e6b8ff);box-shadow:0 0 70px 26px #f0c4ff55}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:64px}
+.stop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sclock{display:inline-flex;align-items:center;gap:8px;background:#0a0420cc;border:2px solid #ffc83d;border-radius:99px;padding:5px 14px 5px 10px;font-weight:800;color:#ffc83d}
+.sclock b{color:#fff}
+.sdates{font-size:.8rem;background:#0a042099;border-radius:99px;padding:4px 12px;color:#e9ddff}
+.stitle{font-size:clamp(1.9rem,6.4vw,3.4rem);font-weight:800;font-style:italic;text-transform:uppercase;line-height:.95;letter-spacing:-.01em;margin:0;max-width:62%;color:#fff;-webkit-text-stroke:2px #1a0a4a;paint-order:stroke fill;text-shadow:0 4px 0 #1a0a4a}
+.sbot{display:flex;gap:10px;flex-wrap:wrap}
+.sp{background:#0a0420d9;border:1px solid #ffffff30;border-radius:14px;padding:8px 14px;font-weight:600;color:#e9ddff}
+.sp b{color:#fff;margin-left:6px;font-size:1.05rem}
+.sprog{height:8px;border-radius:99px;background:#0a042099;overflow:hidden}
+.sprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc83d,#ff7a3d);border-radius:99px;transition:width 1s}
+@media(max-width:600px){.stitle{max-width:100%;margin-top:34px}.moon{width:84px;height:84px;right:6%;top:46px}.season{min-height:230px}}
 .pop{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:var(--panel2);border:1px solid var(--pink);padding:12px 20px;border-radius:99px;transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:60;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
@@ -279,6 +306,15 @@ details.adv summary{cursor:pointer;font-weight:600}
   <span class="cbtn"><button class="no" id="bNo">Plus tard</button><button class="yes" id="bYes">Installer</button></span>
 </div>
 <div class="wrap">
+  <section class="season" id="season" hidden aria-label="Saison en cours">
+    <div class="sbg" id="sBg"></div>
+    <div class="sart" aria-hidden="true"><i class="stars"></i><i class="moon"></i>
+      <svg class="hills" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 70V42Q40 24 90 40T200 36T310 44T400 30V70Z" fill="#12062e" opacity=".9"/><path d="M52 52v-10a7 7 0 0 1 14 0v10zM246 54v-11a7 7 0 0 1 14 0v11zM330 50v-9a6 6 0 0 1 12 0v9z" fill="#0a0420"/></svg></div>
+    <div class="stop"><span class="sclock"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b id="sLeft"></b></span><span class="sdates" id="sDates"></span></div>
+    <h2 class="stitle" id="sName"></h2>
+    <div class="sbot"><span class="sp">Quêtes <b id="sbQ">0/12</b></span><span class="sp">Points <b id="sbP">0 pts</b></span></div>
+    <div class="sprog" id="sProg" hidden><i></i></div>
+  </section>
   <section class="netbar" aria-label="Évolution de mes réseaux">
     <div class="nethead"><b>Mes réseaux</b><small>évolution depuis ton point de départ</small><button class="go" id="connectAll" data-connect>Connecter mes réseaux</button><button class="ghost" data-tab="reseaux">Gérer</button></div>
     <div class="netrow" id="netrow"></div>
@@ -479,6 +515,7 @@ details.adv summary{cursor:pointer;font-weight:600}
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
+<script src="season.js"></script>
 <script>
 const CFG=window.QSC_CONFIG||{};
 /* ====== QUÊTES DE BASE : modifie ici les valeurs par défaut ====== */
@@ -564,6 +601,8 @@ function fix(p){
   p.net.ss=p.net.ss&&typeof p.net.ss==="object"?p.net.ss:{};
   Object.keys(p.net.ss).forEach(n=>{if(!NETS.includes(n))delete p.net.ss[n];else p.net.ss[n]=+p.net.ss[n]||0});
   p.net.autoReset=!!p.net.autoReset;p.net.season=typeof p.net.season==="string"?p.net.season.slice(0,7):"";
+  p.net.pic=p.net.pic&&typeof p.net.pic==="object"?p.net.pic:{};
+  Object.keys(p.net.pic).forEach(n=>{const v=p.net.pic[n];if(!NETS.includes(n)||typeof v!=="string"||v.length>40000||!/^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/.test(v))delete p.net.pic[n]});
   p.net.ak=p.net.ak&&typeof p.net.ak==="object"?p.net.ak:{};
   Object.keys(p.net.ak).forEach(n=>{if(!NETS.includes(n)||!Array.isArray(p.net.ak[n]))delete p.net.ak[n];else p.net.ak[n]=p.net.ak[n].filter(k=>METRICS.some(m=>m.k===k))});
   p.net.last=p.net.last&&typeof p.net.last==="object"?p.net.last:{};
@@ -720,6 +759,7 @@ function stats(){
   $("#fg").style.strokeDashoffset=402*(1-earned/TOTAL);
   $("#pct").textContent=pc+"%";$("#cnt").textContent=`${n} / ${Q.length}`;
   $("#pct2").textContent=pc+"%";$("#cnt2").textContent=`${n} / ${Q.length} quêtes`;
+  $("#sbQ").textContent=`${n}/${Q.length}`;$("#sbP").textContent=earned.toLocaleString("fr-FR")+" pts";
   return n;
 }
 
@@ -1031,6 +1071,34 @@ document.addEventListener("visibilitychange",async()=>{
   if(baseStamp&&v&&v!==baseStamp)showBar("<b>Nouvelle version disponible.</b> Recharge pour voir les dernières modifications.","Recharger",()=>location.reload());
 });
 
+/* ---------- avatars des réseaux ---------- */
+function avatarHTML(n,cls){
+  const pic=P().net.pic[n];
+  if(!pic)return ico(n);
+  return `<span class="av ${cls||""}"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><span class="avb">${ico(n)}</span></span>`;
+}
+function picBtn(n){
+  if((n==="youtube"||n==="twitch")&&autoReady(n))return"";
+  return `<label class="mini">Photo<input type="file" accept="image/*" data-pic="${n}" hidden></label>`;
+}
+function resizeImg(file,cb){
+  const rd=new FileReader();
+  rd.onload=()=>{const im=new Image();
+    im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d");
+      const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);cb(c.toDataURL("image/jpeg",.8))};
+    im.onerror=()=>cb(null);im.src=rd.result};
+  rd.onerror=()=>cb(null);rd.readAsDataURL(file);
+}
+document.addEventListener("change",e=>{
+  const n=e.target.dataset&&e.target.dataset.pic;if(!n||!NETS.includes(n))return;
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  resizeImg(f,url=>{
+    if(!url)return toast("Image illisible");
+    P().net.pic[n]=url;save();renderNetbar();renderNets();if(!$("#modal").hidden)renderModal();toast("Photo enregistrée");
+  });
+  e.target.value="";
+});
+
 /* ---------- RÉSEAUX : suivi +/- ---------- */
 const pad2=n=>String(n).padStart(2,"0");
 const fmtM=(m,v)=>m.t==="time"?`${Math.floor(v/3600)} h ${pad2(Math.floor(v%3600/60))}`:Math.round(v).toLocaleString("fr-FR");
@@ -1058,7 +1126,7 @@ function renderNetbar(){
       lastTxt[key]=t;
       return `<div class="dl ${dCls(m,d)} ${fl?"flash":""}"><i>${m.l}</i><b>${t}</b></div>`}).join("");
     return `<div class="ncard" data-net="${n}" style="--a:${P_.color}" role="button" tabindex="0">
-      <div class="nh">${ico(n)}<div><b>${P_.name}</b><small>${h?esc(h):"Non connecté"}</small></div></div>
+      <div class="nh">${avatarHTML(n)}<div><b>${P_.name}</b><small>${h?esc(h):"Non connecté"}</small></div></div>
       ${pills?`<div class="dls">${pills}</div>`:`<div class="empty-n">Touche pour connecter ce réseau et ajouter tes chiffres</div>`}</div>`}).join("");
 }
 function mrowHTML(m){
@@ -1080,8 +1148,8 @@ function mrowHTML(m){
 function netHTML(n){
   const h=P().net.h[n]||"",P_=PLATFORMS[n];
   return `<div class="panel net" id="net-${n}" data-net="${n}" style="--a:${P_.color}">
-    <div class="nhd">${ico(n)}<h2>${P_.name}${h?'<span class="cn">✓ Connecté</span>':""}</h2>
-      <div class="hrow"><input class="in" data-h placeholder="Ton pseudo ou @compte" maxlength="40" value="${esc(h)}" aria-label="Compte ${P_.name}"><button class="go" data-conn>${h?"Modifier":"Connecter"}</button>${h?'<button class="mini danger" data-disc>Déconnecter</button>':""}<button class="mini" data-reset>Repartir de zéro</button></div></div>
+    <div class="nhd">${avatarHTML(n,"l")}<h2>${P_.name}${h?'<span class="cn">✓ Connecté</span>':""}</h2>
+      <div class="hrow"><input class="in" data-h placeholder="Ton pseudo ou @compte" maxlength="40" value="${esc(h)}" aria-label="Compte ${P_.name}"><button class="go" data-conn>${h?"Modifier":"Connecter"}</button>${h?'<button class="mini danger" data-disc>Déconnecter</button>':""}<button class="mini" data-reset>Repartir de zéro</button>${picBtn(n)}</div></div>
     <div class="autobar" data-auto="${n}">${autoHTML(n)}</div>
     ${METRICS.filter(m=>m.n===n).map(mrowHTML).join("")}
   </div>`;
@@ -1142,7 +1210,7 @@ $("#netpanels").addEventListener("click",e=>{
   if(rs)return twice(rs,"rs"+n,()=>{resetSeason(n);toast(`${name} : compteurs remis à zéro`)});
   const dc=e.target.closest("[data-disc]");
   if(dc)twice(dc,"dc"+n,()=>{
-    delete P().net.h[n];delete P().net.last[n];delete P().net.ak[n];
+    delete P().net.h[n];delete P().net.last[n];delete P().net.ak[n];delete P().net.pic[n];
     if(n==="twitch"){try{localStorage.removeItem(twKey())}catch(e){}}
     if(n==="snapchat"&&P().net.sync&&P().sel.includes("sc1"))P().prog.sc1=0;
     save();renderNets();renderNetbar();renderGrid();stats();toast(`${name} déconnecté`);
@@ -1234,7 +1302,7 @@ async function fetchYT(){
     return r.json();
   };
   // 1 unité de quota : abonnés, vues, nombre de vidéos
-  const ch=await api("channels?part=statistics,contentDetails&forHandle="+encodeURIComponent(h));
+  const ch=await api("channels?part=statistics,contentDetails,snippet&forHandle="+encodeURIComponent(h));
   const it=ch.items&&ch.items[0];if(!it)throw {nf:true};
   const st=it.statistics||{},abs={},sn={};
   if(!st.hiddenSubscriberCount)abs["yt.subs"]=+st.subscriberCount||0;
@@ -1264,7 +1332,8 @@ async function fetchYT(){
     stt.yc={p:S.cur,h,since:sinceOf("youtube"),vc:st.videoCount,views:st.viewCount,at:Date.now(),heavy};
   }
   Object.assign(abs,heavy.abs);Object.assign(sn,heavy.sn);
-  return {abs,sn};
+  const th=(it.snippet&&it.snippet.thumbnails)||{},pic=(th.medium||th.default||{}).url||"";
+  return {abs,sn,pic};
 }
 async function fetchTW(){
   const tk=twToken();if(!tk)throw {auth:true};
@@ -1274,12 +1343,12 @@ async function fetchTW(){
   const fol=await api("channels/followers?broadcaster_id="+me.id+"&first=1");
   const vids=await api("videos?user_id="+me.id+"&type=archive&first=100");
   const live=(vids.data||[]).filter(v=>new Date(v.created_at).getTime()>=sinceOf("twitch")).reduce((a,v)=>a+twSec(v.duration),0);
-  return {abs:{"tw.fol":+fol.total||0},sn:{"tw.live":live},login:me.display_name||me.login};
+  return {abs:{"tw.fol":+fol.total||0},sn:{"tw.live":live},login:me.display_name||me.login,pic:me.profile_image_url||""};
 }
 function wipeNet(n){
   const net=P().net;
   METRICS.filter(m=>m.n===n).forEach(m=>{delete net.m[m.k];if(net.sync&&m.q&&P().sel.includes(m.q)){P().prog[m.q]=0;delete pend[m.q]}});
-  delete net.last[n];delete net.ak[n];delete net.ss[n];
+  delete net.last[n];delete net.ak[n];delete net.ss[n];delete net.pic[n];
   if(autoState[n])autoState[n].yc=null;
 }
 function applyAuto(n,res){
@@ -1291,6 +1360,7 @@ function applyAuto(n,res){
   Object.entries(res.abs||{}).forEach(([k,v])=>{const d=net.m[k];net.m[k]=(fresh||!d||!d.set)?{b:v,c:v,set:true}:{b:d.b,c:v,set:true}});
   Object.entries(res.sn||{}).forEach(([k,v])=>{net.m[k]={b:0,c:v,set:true}});
   if(res.login&&net.h[n]!==res.login)net.h[n]=res.login;
+  if(res.pic&&/^https:\/\//.test(res.pic))net.pic[n]=res.pic;
   METRICS.filter(m=>m.n===n).forEach(m=>syncQuest(m));
 }
 async function refreshNet(n,opt={}){
@@ -1342,8 +1412,8 @@ function mRowHTML(n){
     :"Tes chiffres sont à saisir à la main dans l'onglet Réseaux.";
   const needLogin=n==="twitch"&&twCid()&&!twToken();
   return `<div class="mr" data-n="${n}" style="--a:${P_.color}">
-    <div class="mrh">${ico(n)}<div><b>${P_.name}</b>${h?'<span class="cn">✓ Connecté</span>':""}<small>${note}</small></div></div>
-    <div class="mact">${needLogin?'<button class="go" data-m-twlogin>Se connecter avec Twitch</button>':`<input class="in" data-m-h placeholder="Ton pseudo ou @compte" maxlength="40" value="${esc(h)}" aria-label="Compte ${P_.name}"><button class="go" data-m-conn>${h?"Modifier":"Connecter"}</button>`}</div>
+    <div class="mrh">${avatarHTML(n)}<div><b>${P_.name}</b>${h?'<span class="cn">✓ Connecté</span>':""}<small>${note}</small></div></div>
+    <div class="mact">${needLogin?'<button class="go" data-m-twlogin>Se connecter avec Twitch</button>':`<input class="in" data-m-h placeholder="Ton pseudo ou @compte" maxlength="40" value="${esc(h)}" aria-label="Compte ${P_.name}"><button class="go" data-m-conn>${h?"Modifier":"Connecter"}</button>`}${picBtn(n)}</div>
   </div>`;
 }
 function renderModal(){$("#mList").innerHTML=NETS.map(mRowHTML).join("");$("#kYT").value=LS.get("qsc-yt-key")||"";$("#kTW").value=LS.get("qsc-tw-cid")||""}
@@ -1363,6 +1433,30 @@ $("#kSave").addEventListener("click",()=>{
   LS.set("qsc-yt-key",$("#kYT").value.trim());LS.set("qsc-tw-cid",$("#kTW").value.trim());
   renderNets();renderModal();autoAll(true);toast("Clés enregistrées sur cet appareil");
 });
+
+/* ---------- bandeau de saison ---------- */
+function seasonTick(){
+  const el=$("#season"),S_=window.QSC_SEASON;
+  if(!S_||!S_.end){el.hidden=true;return}
+  const end=new Date(S_.end).getTime();if(isNaN(end)){el.hidden=true;return}
+  el.hidden=false;
+  const theme=["violet","bleu","vert","orange","rouge"].includes(S_.theme)?S_.theme:"violet";
+  el.className="season t-"+theme;
+  $("#sName").textContent=String(S_.name||"Saison en cours").slice(0,60);
+  const now=Date.now(),left=end-now;
+  let txt;
+  if(left<=0)txt="Saison terminée";
+  else{const d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);txt=d>0?`Fin dans ${d} j ${h} h`:`Fin dans ${h} h ${pad2(m)} min`}
+  $("#sLeft").textContent=txt;
+  const fd=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  const start=S_.start?new Date(S_.start).getTime():NaN;
+  $("#sDates").textContent=!isNaN(start)?`Du ${fd(start)} au ${fd(end)}`:`Jusqu'au ${fd(end)}`;
+  const pr=$("#sProg");
+  if(!isNaN(start)&&end>start){pr.hidden=false;pr.firstElementChild.style.width=Math.max(0,Math.min(100,(now-start)/(end-start)*100))+"%"}else pr.hidden=true;
+  const bg=$("#sBg"),img=S_.image;
+  if(img&&/^[\w./%-]+$/.test(img)){bg.style.backgroundImage=`url("${img}")`;bg.classList.add("img")}else{bg.style.backgroundImage="";bg.classList.remove("img")}
+}
+seasonTick();setInterval(seasonTick,30000);
 
 /* ---------- anti-copie ---------- */
 const editable=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||"");
