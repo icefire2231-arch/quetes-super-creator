@@ -1278,11 +1278,11 @@ function errMsg(e){
 function autoHTML(n){
   if(n!=="youtube"&&n!=="twitch")return"";
   const st=autoState[n]||{},name=n==="youtube"?"YouTube":"Twitch";
-  const status=()=>st.busy?"Mise à jour…":st.err?"⚠ "+st.err:st.t?`✓ Suivi automatique actif · mis à jour à ${hhmm(st.t)}`:"Suivi automatique prêt : touche Actualiser.";
+  const status=()=>st.busy?"Mise à jour…":st.err?"⚠ "+st.err:st.t?`✓ Suivi automatique actif · mis à jour à ${hhmm(st.t)}`:(n==="youtube"?"Suivi automatique prêt : mise à jour à chaque ouverture du site.":"Suivi automatique prêt : touche Actualiser.");
   if(n==="youtube"){
     if(!ytKey())return `<span class="ast">Le suivi automatique n'est pas encore activé sur ce site (clé ${name} manquante : ajoute-la dans « Connecter mes réseaux », Avancé). Tu peux saisir tes chiffres à la main.</span>`;
     if(!P().net.h.youtube)return `<span class="ast">Entre ton @pseudo YouTube puis touche Connecter : abonnés, vues et Shorts se mettent à jour tout seuls.</span>`;
-    return `<span class="ast">${status()}</span><button class="mini" data-refresh>Actualiser</button>`;
+    return `<span class="ast">${status()}</span>`;
   }
   if(!twCid())return `<span class="ast">Le suivi automatique n'est pas encore activé sur ce site (Client ID ${name} manquant : ajoute-le dans « Connecter mes réseaux », Avancé). Tu peux saisir tes chiffres à la main.</span>`;
   if(!twToken())return `<span class="ast">Autorise ton compte Twitch pour suivre tes followers et ton temps de stream automatiquement.</span><button class="go" data-twlogin>Se connecter avec Twitch</button>`;
@@ -1406,9 +1406,10 @@ async function refreshNet(n,opt={}){
     if(e&&e.auth&&n==="twitch"){try{localStorage.removeItem(twKey())}catch(x){}}
   }finally{busy[n]=false;st.busy=false;paintAuto(n)}
 }
-const minFor=n=>((n==="youtube"?+CFG.YT_REFRESH_MIN||5:+CFG.TWITCH_REFRESH_MIN||2)*60000)-5000;
-function autoAll(force){
-  checkSeason();["youtube","twitch"].forEach(n=>{if(autoReady(n))refreshNet(n,{min:force?0:minFor(n)})})}
+const minFor=n=>((n==="youtube"?+CFG.YT_REFRESH_MIN||60:+CFG.TWITCH_REFRESH_MIN||2)*60000)-5000;
+function autoAll(force,soon){
+  // soon : retour sur le site après une absence -> on rafraîchit si le dernier relevé a plus de 5 min
+  checkSeason();["youtube","twitch"].forEach(n=>{if(autoReady(n))refreshNet(n,{min:force?0:(soon?Math.min(minFor(n),295000):minFor(n))})})}
 /* connexion Twitch (sans serveur) : on récupère un jeton dans l'adresse au retour */
 function startTwitchLogin(){
   if(!twCid())return toast("Client ID Twitch manquant dans config.js");
@@ -1496,7 +1497,7 @@ twReturn();
 const h=location.hash.slice(1);if(["objectifs","reseaux","compte","installer"].includes(h))showTab(h);
 setTimeout(autoAll,900);
 setInterval(()=>{if(document.visibilityState==="visible")autoAll()},60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoAll()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoAll(false,true)});
 </script>
 </body>
 </html>
