@@ -363,7 +363,8 @@ details.adv summary{cursor:pointer;font-weight:600}
       <p class="help"><b>YouTube et Twitch</b> peuvent se mettre à jour tout seuls (voir le bloc de chaque réseau). <b>Instagram, TikTok et Snapchat</b> restent à saisir à la main : relever un compteur prend quelques secondes.</p>
       <div style="margin-bottom:14px"><button class="go" data-connect>Connecter mes réseaux</button></div>
       <label class="sw"><input type="checkbox" id="syncChk"> Mettre à jour mes quêtes automatiquement avec ces chiffres</label>
-      <div style="margin-top:14px"><button class="mini" id="newMonth">Nouveau mois : repartir de zéro</button></div>
+      <label class="sw" style="margin-top:10px"><input type="checkbox" id="autoResetChk"> Repartir de zéro automatiquement le 1er de chaque mois</label>
+      <div style="margin-top:14px"><button class="mini" id="newMonth">Nouvelle saison : tout repartir de zéro</button></div>
     </div>
     <div id="netpanels"></div>
   </section>
@@ -560,6 +561,9 @@ function fix(p){
   p.net.m=p.net.m&&typeof p.net.m==="object"?p.net.m:{};
   p.net.sync=p.net.sync!==false;
   p.net.since=+p.net.since||0;
+  p.net.ss=p.net.ss&&typeof p.net.ss==="object"?p.net.ss:{};
+  Object.keys(p.net.ss).forEach(n=>{if(!NETS.includes(n))delete p.net.ss[n];else p.net.ss[n]=+p.net.ss[n]||0});
+  p.net.autoReset=!!p.net.autoReset;p.net.season=typeof p.net.season==="string"?p.net.season.slice(0,7):"";
   p.net.ak=p.net.ak&&typeof p.net.ak==="object"?p.net.ak:{};
   Object.keys(p.net.ak).forEach(n=>{if(!NETS.includes(n)||!Array.isArray(p.net.ak[n]))delete p.net.ak[n];else p.net.ak[n]=p.net.ak[n].filter(k=>METRICS.some(m=>m.k===k))});
   p.net.last=p.net.last&&typeof p.net.last==="object"?p.net.last:{};
@@ -1037,9 +1041,11 @@ const lastTxt={};
 function connectNet(n,raw){
   const v=String(raw||"").trim().slice(0,40);
   if(!v){toast("Écris ton pseudo ou le nom de ton compte");return false}
+  const old=P().net.h[n];let changed=false;
+  if(old&&old.replace(/^@/,"").toLowerCase()!==v.replace(/^@/,"").toLowerCase()){wipeNet(n);P().net.ss[n]=Date.now();changed=true}
   P().net.h[n]=v;
   if(n==="snapchat"&&P().net.sync&&P().sel.includes("sc1"))P().prog.sc1=1;
-  save();renderNets();renderNetbar();renderGrid();stats();toast(`${PLATFORMS[n].name} connecté`);
+  save();renderNets();renderNetbar();renderGrid();stats();toast(changed?`${PLATFORMS[n].name} : nouveau compte, compteurs remis à zéro`:`${PLATFORMS[n].name} connecté`);
   if(autoReady(n))refreshNet(n,{toast:true});
   return true;
 }
@@ -1075,12 +1081,12 @@ function netHTML(n){
   const h=P().net.h[n]||"",P_=PLATFORMS[n];
   return `<div class="panel net" id="net-${n}" data-net="${n}" style="--a:${P_.color}">
     <div class="nhd">${ico(n)}<h2>${P_.name}${h?'<span class="cn">✓ Connecté</span>':""}</h2>
-      <div class="hrow"><input class="in" data-h placeholder="Ton pseudo ou @compte" maxlength="40" value="${esc(h)}" aria-label="Compte ${P_.name}"><button class="go" data-conn>${h?"Modifier":"Connecter"}</button>${h?'<button class="mini danger" data-disc>Déconnecter</button>':""}</div></div>
+      <div class="hrow"><input class="in" data-h placeholder="Ton pseudo ou @compte" maxlength="40" value="${esc(h)}" aria-label="Compte ${P_.name}"><button class="go" data-conn>${h?"Modifier":"Connecter"}</button>${h?'<button class="mini danger" data-disc>Déconnecter</button>':""}<button class="mini" data-reset>Repartir de zéro</button></div></div>
     <div class="autobar" data-auto="${n}">${autoHTML(n)}</div>
     ${METRICS.filter(m=>m.n===n).map(mrowHTML).join("")}
   </div>`;
 }
-function renderNets(){$("#netpanels").innerHTML=NETS.map(netHTML).join("");$("#syncChk").checked=P().net.sync}
+function renderNets(){$("#netpanels").innerHTML=NETS.map(netHTML).join("");$("#syncChk").checked=P().net.sync;$("#autoResetChk").checked=P().net.autoReset}
 
 /* liaison avec les quêtes */
 function syncQuest(m){
@@ -1132,6 +1138,8 @@ $("#netpanels").addEventListener("click",e=>{
   if(e.target.closest("[data-mok]"))return commitRow(row);
   if(e.target.closest("[data-mno]")){const m=METRICS.find(x=>x.k===row.dataset.mk);row.outerHTML=mrowHTML(m);return}
   if(e.target.closest("[data-conn]"))return connectNet(n,panel.querySelector("[data-h]").value);
+  const rs=e.target.closest("[data-reset]");
+  if(rs)return twice(rs,"rs"+n,()=>{resetSeason(n);toast(`${name} : compteurs remis à zéro`)});
   const dc=e.target.closest("[data-disc]");
   if(dc)twice(dc,"dc"+n,()=>{
     delete P().net.h[n];delete P().net.last[n];delete P().net.ak[n];
@@ -1145,10 +1153,29 @@ $("#syncChk").addEventListener("change",e=>{
   if(e.target.checked){const n=syncAll();toast(n?`${n} quête(s) mise(s) à jour`:"Synchronisation activée")}
   else toast("Synchronisation désactivée");
 });
-$("#newMonth").addEventListener("click",e=>twice(e.currentTarget,"nm",()=>{
-  METRICS.forEach(m=>{const d=P().net.m[m.k];if(!d)return;if(m.sn){d.b=0;d.c=0}else d.b=d.c});
-  P().net.since=Date.now();save();renderNets();renderNetbar();toast("Nouveau départ enregistré : tout repart de 0");
-}));
+const curSeason=()=>{const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)};
+function resetSeason(only){
+  const net=P().net,now=Date.now();
+  METRICS.filter(m=>!only||m.n===only).forEach(m=>{
+    const d=net.m[m.k];if(!d)return;
+    if(m.abs||m.sn){d.b=0;d.c=0}else d.b=d.c;
+  });
+  (only?[only]:NETS).forEach(n=>{net.ss[n]=now;if(autoState[n])autoState[n].yc=null});
+  if(!only)net.season=curSeason();
+  save();if(net.sync)syncAll();
+  renderNets();renderNetbar();
+  autoAll(true);
+}
+function checkSeason(){
+  const net=P().net;if(!net.autoReset)return;
+  if(!net.season){net.season=curSeason();save();return}
+  if(net.season!==curSeason()){resetSeason();toast("Nouvelle saison : compteurs remis à zéro")}
+}
+$("#newMonth").addEventListener("click",e=>twice(e.currentTarget,"nm",()=>{resetSeason();toast("Nouvelle saison : tous les compteurs repartent de 0")}));
+$("#autoResetChk").addEventListener("change",e=>{
+  P().net.autoReset=e.target.checked;if(e.target.checked)P().net.season=curSeason();save();
+  toast(e.target.checked?"Remise à zéro automatique activée (le 1er de chaque mois)":"Remise à zéro automatique désactivée");
+});
 $("#netrow").addEventListener("click",e=>{
   const c=e.target.closest("[data-net]");if(!c)return;
   showTab("reseaux");setTimeout(()=>{const el=$("#net-"+c.dataset.net);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60);
@@ -1157,6 +1184,7 @@ $("#netrow").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){con
 
 /* ---------- SUIVI AUTOMATIQUE : YouTube & Twitch ---------- */
 const autoState={};const busy={};
+const sinceOf=n=>P().net.ss[n]||P().net.since||0;
 const hhmm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
 function ytKey(){return LS.get("qsc-yt-key")||CFG.YT_API_KEY||""}
 function twCid(){return LS.get("qsc-tw-cid")||CFG.TWITCH_CLIENT_ID||""}
@@ -1201,7 +1229,7 @@ async function fetchYT(){
   const api=async u=>{
     const used=+(LS.get(qk)||0);if(used>=budget)throw {budget:true};
     LS.set(qk,String(used+1));
-    const r=await fetch("https://www.googleapis.com/youtube/v3/"+u+"&key="+encodeURIComponent(ytKey()));
+    const r=await fetch("https://www.googleapis.com/youtube/v3/"+u+"&key="+encodeURIComponent(ytKey()),{cache:"no-store"});
     if(!r.ok){let reason="";try{const j=await r.json();reason=(j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||""}catch(e){}throw {status:r.status,reason}}
     return r.json();
   };
@@ -1213,7 +1241,7 @@ async function fetchYT(){
   abs["yt.views"]=+st.viewCount||0;
   // 2 unités de plus (vidéos, J'aime, commentaires, Shorts) : seulement si quelque chose a bougé, ou toutes les 10 min
   const stt=autoState.youtube||(autoState.youtube={}),c=stt.yc;
-  const need=!c||c.p!==S.cur||c.h!==h||c.since!==P().net.since||c.vc!==st.videoCount||c.views!==st.viewCount||Date.now()-c.at>=600000;
+  const need=!c||c.p!==S.cur||c.h!==h||c.since!==sinceOf("youtube")||c.vc!==st.videoCount||c.views!==st.viewCount||Date.now()-c.at>=600000;
   let heavy;
   if(!need)heavy=c.heavy;
   else{
@@ -1226,14 +1254,14 @@ async function fetchYT(){
         const vd=await api("videos?part=contentDetails,statistics&id="+ids.join(","));
         const pub={};items.forEach(x=>{pub[x.contentDetails.videoId]=new Date(x.contentDetails.videoPublishedAt).getTime()});
         const vs=vd.items||[];
-        heavy.sn["yt.shorts"]=vs.filter(v=>pub[v.id]>=P().net.since&&isoSec(v.contentDetails.duration)<=180).length;
+        heavy.sn["yt.shorts"]=vs.filter(v=>pub[v.id]>=sinceOf("youtube")&&isoSec(v.contentDetails.duration)<=180).length;
         if((+st.videoCount||0)<=50){
           heavy.abs["yt.likes"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).likeCount||0),0);
           heavy.abs["yt.comm"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).commentCount||0),0);
         }
       }
     }
-    stt.yc={p:S.cur,h,since:P().net.since,vc:st.videoCount,views:st.viewCount,at:Date.now(),heavy};
+    stt.yc={p:S.cur,h,since:sinceOf("youtube"),vc:st.videoCount,views:st.viewCount,at:Date.now(),heavy};
   }
   Object.assign(abs,heavy.abs);Object.assign(sn,heavy.sn);
   return {abs,sn};
@@ -1241,16 +1269,26 @@ async function fetchYT(){
 async function fetchTW(){
   const tk=twToken();if(!tk)throw {auth:true};
   const hdr={"Authorization":"Bearer "+tk.t,"Client-Id":twCid()};
-  const api=async u=>{const r=await fetch("https://api.twitch.tv/helix/"+u,{headers:hdr});if(r.status===401)throw {auth:true};if(!r.ok)throw {status:r.status};return r.json()};
+  const api=async u=>{const r=await fetch("https://api.twitch.tv/helix/"+u,{headers:hdr,cache:"no-store"});if(r.status===401)throw {auth:true};if(!r.ok)throw {status:r.status};return r.json()};
   const me=((await api("users")).data||[])[0];if(!me)throw {auth:true};
   const fol=await api("channels/followers?broadcaster_id="+me.id+"&first=1");
   const vids=await api("videos?user_id="+me.id+"&type=archive&first=100");
-  const live=(vids.data||[]).filter(v=>new Date(v.created_at).getTime()>=P().net.since).reduce((a,v)=>a+twSec(v.duration),0);
+  const live=(vids.data||[]).filter(v=>new Date(v.created_at).getTime()>=sinceOf("twitch")).reduce((a,v)=>a+twSec(v.duration),0);
   return {abs:{"tw.fol":+fol.total||0},sn:{"tw.live":live},login:me.display_name||me.login};
 }
-function applyAuto(n,res){
+function wipeNet(n){
   const net=P().net;
-  Object.entries(res.abs||{}).forEach(([k,v])=>{const d=net.m[k];net.m[k]=(!d||!d.set)?{b:v,c:v,set:true}:{b:d.b,c:v,set:true}});
+  METRICS.filter(m=>m.n===n).forEach(m=>{delete net.m[m.k];if(net.sync&&m.q&&P().sel.includes(m.q)){P().prog[m.q]=0;delete pend[m.q]}});
+  delete net.last[n];delete net.ak[n];delete net.ss[n];
+  if(autoState[n])autoState[n].yc=null;
+}
+function applyAuto(n,res){
+  const net=P().net;let fresh=!net.last[n];
+  // autre compte que celui enregistré : on repart de zéro
+  if(res.login&&net.h[n]&&net.h[n].replace(/^@/,"").toLowerCase()!==res.login.toLowerCase()){
+    wipeNet(n);fresh=true;net.ss[n]=Date.now();Object.keys(res.sn||{}).forEach(k=>{res.sn[k]=0});
+  }
+  Object.entries(res.abs||{}).forEach(([k,v])=>{const d=net.m[k];net.m[k]=(fresh||!d||!d.set)?{b:v,c:v,set:true}:{b:d.b,c:v,set:true}});
   Object.entries(res.sn||{}).forEach(([k,v])=>{net.m[k]={b:0,c:v,set:true}});
   if(res.login&&net.h[n]!==res.login)net.h[n]=res.login;
   METRICS.filter(m=>m.n===n).forEach(m=>syncQuest(m));
@@ -1262,7 +1300,7 @@ async function refreshNet(n,opt={}){
   if(opt.min&&st.t&&Date.now()-st.t<opt.min)return;
   busy[n]=true;st.busy=true;paintAuto(n);
   try{
-    if(!P().net.since)P().net.since=Date.now();
+    if(!P().net.last[n]||!sinceOf(n))P().net.ss[n]=Date.now();   // nouvelle connexion : on repart de zéro
     const res=n==="youtube"?await fetchYT():await fetchTW();
     const before=JSON.stringify(P().prog);
     st.t=Date.now();st.err="";applyAuto(n,res);P().net.last[n]=st.t;P().net.ak[n]=[...Object.keys(res.abs||{}),...Object.keys(res.sn||{})];save();
@@ -1276,7 +1314,8 @@ async function refreshNet(n,opt={}){
   }finally{busy[n]=false;st.busy=false;paintAuto(n)}
 }
 const minFor=n=>((n==="youtube"?+CFG.YT_REFRESH_MIN||5:+CFG.TWITCH_REFRESH_MIN||2)*60000)-5000;
-function autoAll(force){["youtube","twitch"].forEach(n=>{if(autoReady(n))refreshNet(n,{min:force?0:minFor(n)})})}
+function autoAll(force){
+  checkSeason();["youtube","twitch"].forEach(n=>{if(autoReady(n))refreshNet(n,{min:force?0:minFor(n)})})}
 /* connexion Twitch (sans serveur) : on récupère un jeton dans l'adresse au retour */
 function startTwitchLogin(){
   if(!twCid())return toast("Client ID Twitch manquant dans config.js");
