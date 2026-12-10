@@ -1127,7 +1127,7 @@ $("#netpanels").addEventListener("keydown",e=>{
 $("#netpanels").addEventListener("click",e=>{
   const panel=e.target.closest(".net");if(!panel)return;const n=panel.dataset.net,name=PLATFORMS[n].name;
   const row=e.target.closest(".mrow");
-  if(e.target.closest("[data-refresh]"))return refreshNet(n,{toast:true,min:15000});
+  if(e.target.closest("[data-refresh]"))return refreshNet(n,{toast:true,min:n==="youtube"?60000:15000});
   if(e.target.closest("[data-twlogin]"))return startTwitchLogin();
   if(e.target.closest("[data-mok]"))return commitRow(row);
   if(e.target.closest("[data-mno]")){const m=METRICS.find(x=>x.k===row.dataset.mk);row.outerHTML=mrowHTML(m);return}
@@ -1166,6 +1166,8 @@ const autoReady=n=>n==="youtube"?!!(ytKey()&&P().net.h.youtube):n==="twitch"?!!(
 const isoSec=d=>{const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d||"")||[];return (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
 const twSec=d=>{const m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(d||"")||[];return (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
 function errMsg(e){
+  if(e&&e.budget)return "Limite de suivi YouTube atteinte pour aujourd'hui sur cet appareil (économie de quota). Reprise demain, ou saisis à la main.";
+  if(e&&(e.reason==="quotaExceeded"||e.reason==="dailyLimitExceeded"))return "Limite quotidienne de YouTube atteinte : le suivi reprend demain (vers 9 h en France). Tu peux saisir à la main.";
   if(e&&e.auth)return "Reconnecte-toi à Twitch (l'autorisation a expiré).";
   if(e&&e.nf)return "Chaîne introuvable : vérifie ton @pseudo.";
   if(e&&e.status===403)return "Accès refusé : clé API invalide, mal restreinte, ou limite du jour atteinte.";
@@ -1193,31 +1195,47 @@ function paintAuto(n){
 }
 async function fetchYT(){
   let h=P().net.h.youtube.trim();if(!h.startsWith("@"))h="@"+h;
-  const api=async u=>{const r=await fetch("https://www.googleapis.com/youtube/v3/"+u+"&key="+encodeURIComponent(ytKey()));if(!r.ok)throw {status:r.status};return r.json()};
+  // plafond de sécurité par appareil et par jour, pour ne pas vider le quota partagé
+  const qk="qsc-ytq-"+new Date().toISOString().slice(0,10),budget=+CFG.YT_DAILY_BUDGET||200;
+  try{Object.keys(localStorage).forEach(k=>{if(k.startsWith("qsc-ytq-")&&k!==qk)localStorage.removeItem(k)})}catch(e){}
+  const api=async u=>{
+    const used=+(LS.get(qk)||0);if(used>=budget)throw {budget:true};
+    LS.set(qk,String(used+1));
+    const r=await fetch("https://www.googleapis.com/youtube/v3/"+u+"&key="+encodeURIComponent(ytKey()));
+    if(!r.ok){let reason="";try{const j=await r.json();reason=(j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||""}catch(e){}throw {status:r.status,reason}}
+    return r.json();
+  };
+  // 1 unité de quota : abonnés, vues, nombre de vidéos
   const ch=await api("channels?part=statistics,contentDetails&forHandle="+encodeURIComponent(h));
   const it=ch.items&&ch.items[0];if(!it)throw {nf:true};
   const st=it.statistics||{},abs={},sn={};
   if(!st.hiddenSubscriberCount)abs["yt.subs"]=+st.subscriberCount||0;
   abs["yt.views"]=+st.viewCount||0;
-  let shorts=0;
-  const up=it.contentDetails&&it.contentDetails.relatedPlaylists&&it.contentDetails.relatedPlaylists.uploads;
-  if(up){
-    const pl=await api("playlistItems?part=contentDetails&maxResults=50&playlistId="+encodeURIComponent(up));
-    const items=pl.items||[],ids=items.map(x=>x.contentDetails.videoId);
-    if(ids.length){
-      const vd=await api("videos?part=contentDetails,statistics&id="+ids.join(","));
-      const pub={};items.forEach(x=>{pub[x.contentDetails.videoId]=new Date(x.contentDetails.videoPublishedAt).getTime()});
-      const vs=vd.items||[];
-      // Shorts publiés depuis ton départ : vidéos de 3 min ou moins
-      shorts=vs.filter(v=>pub[v.id]>=P().net.since&&isoSec(v.contentDetails.duration)<=180).length;
-      // J'aime et commentaires : fiables seulement si TOUTES les vidéos sont lues (chaîne de 50 vidéos ou moins)
-      if((+st.videoCount||0)<=50){
-        abs["yt.likes"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).likeCount||0),0);
-        abs["yt.comm"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).commentCount||0),0);
+  // 2 unités de plus (vidéos, J'aime, commentaires, Shorts) : seulement si quelque chose a bougé, ou toutes les 10 min
+  const stt=autoState.youtube||(autoState.youtube={}),c=stt.yc;
+  const need=!c||c.p!==S.cur||c.h!==h||c.since!==P().net.since||c.vc!==st.videoCount||c.views!==st.viewCount||Date.now()-c.at>=600000;
+  let heavy;
+  if(!need)heavy=c.heavy;
+  else{
+    heavy={abs:{},sn:{"yt.shorts":0}};
+    const up=it.contentDetails&&it.contentDetails.relatedPlaylists&&it.contentDetails.relatedPlaylists.uploads;
+    if(up){
+      const pl=await api("playlistItems?part=contentDetails&maxResults=50&playlistId="+encodeURIComponent(up));
+      const items=pl.items||[],ids=items.map(x=>x.contentDetails.videoId);
+      if(ids.length){
+        const vd=await api("videos?part=contentDetails,statistics&id="+ids.join(","));
+        const pub={};items.forEach(x=>{pub[x.contentDetails.videoId]=new Date(x.contentDetails.videoPublishedAt).getTime()});
+        const vs=vd.items||[];
+        heavy.sn["yt.shorts"]=vs.filter(v=>pub[v.id]>=P().net.since&&isoSec(v.contentDetails.duration)<=180).length;
+        if((+st.videoCount||0)<=50){
+          heavy.abs["yt.likes"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).likeCount||0),0);
+          heavy.abs["yt.comm"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).commentCount||0),0);
+        }
       }
     }
+    stt.yc={p:S.cur,h,since:P().net.since,vc:st.videoCount,views:st.viewCount,at:Date.now(),heavy};
   }
-  sn["yt.shorts"]=shorts;
+  Object.assign(abs,heavy.abs);Object.assign(sn,heavy.sn);
   return {abs,sn};
 }
 async function fetchTW(){
@@ -1240,6 +1258,7 @@ function applyAuto(n,res){
 async function refreshNet(n,opt={}){
   if(busy[n]||!autoReady(n))return;
   const st=autoState[n]||(autoState[n]={});
+  if(st.pauseUntil&&Date.now()<st.pauseUntil){if(opt.toast&&st.err)toast(st.err);return}
   if(opt.min&&st.t&&Date.now()-st.t<opt.min)return;
   busy[n]=true;st.busy=true;paintAuto(n);
   try{
@@ -1252,10 +1271,12 @@ async function refreshNet(n,opt={}){
     else if(opt.toast)toast(PLATFORMS[n].name+" : chiffres à jour");
   }catch(e){
     st.err=errMsg(e);if(opt.toast)toast(st.err);
+    if(e&&(e.budget||e.reason==="quotaExceeded"||e.reason==="dailyLimitExceeded"))st.pauseUntil=Date.now()+30*60000;
     if(e&&e.auth&&n==="twitch"){try{localStorage.removeItem(twKey())}catch(x){}}
   }finally{busy[n]=false;st.busy=false;paintAuto(n)}
 }
-function autoAll(force){["youtube","twitch"].forEach(n=>{if(autoReady(n))refreshNet(n,{min:force?0:110000})})}
+const minFor=n=>((n==="youtube"?+CFG.YT_REFRESH_MIN||5:+CFG.TWITCH_REFRESH_MIN||2)*60000)-5000;
+function autoAll(force){["youtube","twitch"].forEach(n=>{if(autoReady(n))refreshNet(n,{min:force?0:minFor(n)})})}
 /* connexion Twitch (sans serveur) : on récupère un jeton dans l'adresse au retour */
 function startTwitchLogin(){
   if(!twCid())return toast("Client ID Twitch manquant dans config.js");
@@ -1316,7 +1337,7 @@ renderAll();
 twReturn();
 const h=location.hash.slice(1);if(["objectifs","reseaux","compte","installer"].includes(h))showTab(h);
 setTimeout(autoAll,900);
-setInterval(()=>{if(document.visibilityState==="visible")autoAll()},120000);
+setInterval(()=>{if(document.visibilityState==="visible")autoAll()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoAll()});
 </script>
 </body>
