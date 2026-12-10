@@ -265,7 +265,9 @@ details.adv summary{cursor:pointer;font-weight:600}
 .season.t-vert{--s1:#06402e;--s2:#17a06b;--s3:#7ff0b0}
 .season.t-orange{--s1:#6a1f05;--s2:#e0661a;--s3:#ffc15a}
 .season.t-rouge{--s1:#5a0716;--s2:#d3213f;--s3:#ff8a9c}
-.sbg{position:absolute;inset:0;z-index:-3;background-size:cover;background-position:center}
+.sbg{position:absolute;inset:0;z-index:-3;background-size:cover;background-position:center 40%}
+.season.hasimg{min-height:270px}
+.season.hasimg .sart{display:none}
 .sbg.img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0420cc,#0a042000 70%)}
 .sart{position:absolute;inset:0;z-index:-2;pointer-events:none}
 .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 12%,#fff9,transparent),radial-gradient(2px 2px at 48% 28%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 14%,#fff9,transparent),radial-gradient(2px 2px at 86% 36%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 46%,#fff8,transparent),radial-gradient(1.5px 1.5px at 74% 52%,#fff8,transparent)}
@@ -1342,7 +1344,19 @@ async function fetchTW(){
   const me=((await api("users")).data||[])[0];if(!me)throw {auth:true};
   const fol=await api("channels/followers?broadcaster_id="+me.id+"&first=1");
   const vids=await api("videos?user_id="+me.id+"&type=archive&first=100");
-  const live=(vids.data||[]).filter(v=>new Date(v.created_at).getTime()>=sinceOf("twitch")).reduce((a,v)=>a+twSec(v.duration),0);
+  const since=sinceOf("twitch"),now=Date.now();
+  // 1) Rediffusions (VOD) : ne marche que si "Stocker les diffusions passées" est activé sur Twitch
+  const vod=(vids.data||[]).filter(v=>new Date(v.created_at).getTime()>=since).reduce((a,v)=>a+twSec(v.duration),0);
+  // 2) Suivi du direct : on regarde si tu es en live et on cumule le temps ici (marche même sans rediffusions)
+  let strm=null;try{strm=((await api("streams?user_id="+me.id)).data||[])[0]||null}catch(e){if(e&&e.auth)throw e}
+  const sStart=strm?new Date(strm.started_at).getTime():0;
+  const lk="qsc-twlive-"+encodeURIComponent(S.cur);
+  let L=null;try{L=JSON.parse(localStorage.getItem(lk)||"null")}catch(e){}
+  if(!L||L.since!==since)L={since:since,done:0,sid:0,cur:0};
+  if(L.sid&&(!strm||sStart!==L.sid)){L.done+=L.cur;L.sid=0;L.cur=0}          // le live précédent est terminé
+  if(strm){L.sid=sStart;L.cur=Math.max(L.cur,Math.round((now-Math.max(sStart,since))/1000))}
+  try{localStorage.setItem(lk,JSON.stringify(L))}catch(e){}
+  const live=Math.max(vod,L.done+L.cur);
   return {abs:{"tw.fol":+fol.total||0},sn:{"tw.live":live},login:me.display_name||me.login,pic:me.profile_image_url||""};
 }
 function wipeNet(n){
@@ -1454,7 +1468,9 @@ function seasonTick(){
   const pr=$("#sProg");
   if(!isNaN(start)&&end>start){pr.hidden=false;pr.firstElementChild.style.width=Math.max(0,Math.min(100,(now-start)/(end-start)*100))+"%"}else pr.hidden=true;
   const bg=$("#sBg"),img=S_.image;
-  if(img&&/^[\w./%-]+$/.test(img)){bg.style.backgroundImage=`url("${img}")`;bg.classList.add("img")}else{bg.style.backgroundImage="";bg.classList.remove("img")}
+  const okImg=!!(img&&/^[\w./%-]+$/.test(img));
+  if(okImg){bg.style.backgroundImage=`url("${img}")`;bg.classList.add("img")}else{bg.style.backgroundImage="";bg.classList.remove("img")}
+  el.classList.toggle("hasimg",okImg);
 }
 seasonTick();setInterval(seasonTick,30000);
 
