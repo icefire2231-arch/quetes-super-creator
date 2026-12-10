@@ -1207,6 +1207,7 @@ $("#netpanels").addEventListener("click",e=>{
   const row=e.target.closest(".mrow");
   if(e.target.closest("[data-refresh]"))return refreshNet(n,{toast:true,min:n==="youtube"?60000:15000});
   if(e.target.closest("[data-twlogin]"))return startTwitchLogin();
+  if(e.target.closest("[data-twpaste]")){const i=panel.querySelector("[data-twcode]");return useTwCode(((i&&i.value)||"").trim().replace(/^OAuth\s+/i,""))}
   if(e.target.closest("[data-mok]"))return commitRow(row);
   if(e.target.closest("[data-mno]")){const m=METRICS.find(x=>x.k===row.dataset.mk);row.outerHTML=mrowHTML(m);return}
   if(e.target.closest("[data-conn]"))return connectNet(n,panel.querySelector("[data-h]").value);
@@ -1285,7 +1286,7 @@ function autoHTML(n){
     return `<span class="ast">${status()}</span>`;
   }
   if(!twCid())return `<span class="ast">Le suivi automatique n'est pas encore activé sur ce site (Client ID ${name} manquant : ajoute-le dans « Connecter mes réseaux », Avancé). Tu peux saisir tes chiffres à la main.</span>`;
-  if(!twToken())return `<span class="ast">Autorise ton compte Twitch pour suivre tes followers et ton temps de stream automatiquement.</span><button class="go" data-twlogin>Se connecter avec Twitch</button>`;
+  if(!twToken())return `<span class="ast">Autorise ton compte Twitch pour suivre tes followers et ton temps de stream automatiquement.</span><button class="go" data-twlogin>Se connecter avec Twitch</button><div style="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="ast" style="min-width:0;flex:none">Déjà autorisé dans le navigateur ?</span><input class="in" data-twcode placeholder="Colle le code ici" autocomplete="off" style="flex:1;min-width:140px"><button class="mini" data-twpaste>Valider</button></div>`;
   return `<span class="ast">${status()}</span><button class="mini" data-refresh>Actualiser</button>`;
 }
 function paintAuto(n){
@@ -1418,14 +1419,50 @@ function startTwitchLogin(){
   const redirect=location.origin+location.pathname;
   location.href="https://id.twitch.tv/oauth2/authorize?client_id="+encodeURIComponent(twCid())+"&redirect_uri="+encodeURIComponent(redirect)+"&response_type=token&scope="+encodeURIComponent("moderator:read:followers")+"&state="+encodeURIComponent(state);
 }
+const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+const isMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+/* Sur téléphone, Twitch s'ouvre dans le navigateur (Chrome) et non dans l'app installée : les deux ne partagent pas
+   toujours leurs données. On affiche donc un code à copier, à coller ensuite dans l'app. */
+function twHandoff(tok){
+  const old=document.getElementById("twHand");if(old)old.remove();
+  const d=document.createElement("div");d.id="twHand";
+  d.style.cssText="position:fixed;inset:0;z-index:100;background:#0a0720f2;display:flex;align-items:center;justify-content:center;padding:20px";
+  d.innerHTML='<div style="max-width:420px;width:100%;background:var(--panel2);border:1px solid var(--pink);border-radius:18px;padding:20px;text-align:center;line-height:1.4">'
+   +'<h3 style="margin:0 0 8px">Twitch autorisé ✓</h3>'
+   +'<p style="margin:0 0 12px;font-size:.9rem">Pour connecter l\'<b>application installée</b> : 1) touche <b>Copier le code</b>, 2) ouvre l\'app, 3) va dans <b>Réseaux</b>, bloc Twitch, colle le code et touche <b>Valider</b>.</p>'
+   +'<input class="in" id="twCode" readonly style="width:100%;text-align:center">'
+   +'<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="go" id="twCopy">Copier le code</button><button class="ghost" id="twClose">Fermer</button></div></div>';
+  document.body.appendChild(d);
+  const inp=d.querySelector("#twCode");inp.value=tok;
+  d.querySelector("#twClose").onclick=()=>d.remove();
+  d.querySelector("#twCopy").onclick=()=>{
+    const fb=()=>{inp.focus();inp.select();inp.setSelectionRange(0,tok.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Code copié":"Appuie longuement sur le code pour le copier")};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tok).then(()=>toast("Code copié"),fb);else fb();
+  };
+}
+async function useTwCode(v){
+  if(!/^[a-z0-9]{20,64}$/i.test(v))return toast("Code invalide : copie-le en entier");
+  try{
+    const r=await fetch("https://id.twitch.tv/oauth2/validate",{headers:{"Authorization":"OAuth "+v},cache:"no-store"});
+    if(r.status===401)return toast("Code expiré ou incorrect : reconnecte-toi avec Twitch");
+    if(r.ok){const j=await r.json();if(j.client_id&&j.client_id!==twCid())return toast("Ce code ne vient pas de ce site")}
+  }catch(e){}
+  try{localStorage.setItem(twKey(),JSON.stringify({t:v,at:Date.now()}))}catch(e){}
+  renderNets();toast("Twitch autorisé");refreshNet("twitch",{toast:true});
+}
 function twReturn(){
   if(!/access_token=/.test(location.hash))return;
   const p=new URLSearchParams(location.hash.slice(1)),tok=p.get("access_token"),st=p.get("state");
   history.replaceState(null,"",location.pathname+location.search+"#reseaux");
-  if(!tok||!st||st!==LS.get("qsc-tw-state")){setTimeout(()=>toast("Connexion Twitch refusée ou expirée"),600);return}
-  try{localStorage.setItem(twKey(),JSON.stringify({t:tok,at:Date.now()}))}catch(e){}
-  LS.set("qsc-tw-state","");
-  setTimeout(()=>{toast("Twitch autorisé");renderNets();refreshNet("twitch",{toast:true})},600);
+  const okState=!!tok&&!!st&&st===LS.get("qsc-tw-state");
+  const hand=!!tok&&isMobile()&&!isStandalone();   // téléphone, dans le navigateur (pas dans l'app)
+  if(!okState&&!hand){setTimeout(()=>toast("Connexion Twitch refusée ou expirée"),600);return}
+  if(okState){
+    try{localStorage.setItem(twKey(),JSON.stringify({t:tok,at:Date.now()}))}catch(e){}
+    LS.set("qsc-tw-state","");
+    setTimeout(()=>{toast("Twitch autorisé");renderNets();refreshNet("twitch",{toast:true})},600);
+  }
+  if(hand)setTimeout(()=>twHandoff(tok),700);
 }
 
 /* ---------- fenêtre « Connecter mes réseaux » ---------- */
