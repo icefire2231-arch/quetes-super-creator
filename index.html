@@ -1296,7 +1296,7 @@ function paintAuto(n){
 async function fetchYT(){
   let h=P().net.h.youtube.trim();if(!h.startsWith("@"))h="@"+h;
   // plafond de sécurité par appareil et par jour, pour ne pas vider le quota partagé
-  const qk="qsc-ytq-"+new Date().toISOString().slice(0,10),budget=+CFG.YT_DAILY_BUDGET||200;
+  const qk="qsc-ytq-"+new Date().toISOString().slice(0,10),budget=+CFG.YT_DAILY_BUDGET||800;
   try{Object.keys(localStorage).forEach(k=>{if(k.startsWith("qsc-ytq-")&&k!==qk)localStorage.removeItem(k)})}catch(e){}
   const api=async u=>{
     const used=+(LS.get(qk)||0);if(used>=budget)throw {budget:true};
@@ -1313,21 +1313,28 @@ async function fetchYT(){
   abs["yt.views"]=+st.viewCount||0;
   // 2 unités de plus (vidéos, J'aime, commentaires, Shorts) : seulement si quelque chose a bougé, ou toutes les 10 min
   const stt=autoState.youtube||(autoState.youtube={}),c=stt.yc;
-  const need=!c||c.p!==S.cur||c.h!==h||c.since!==sinceOf("youtube")||c.vc!==st.videoCount||c.views!==st.viewCount||Date.now()-c.at>=600000;
+  const need=!c||c.p!==S.cur||c.h!==h||c.since!==sinceOf("youtube")||c.vc!==st.videoCount||Date.now()-c.at>=600000;
   let heavy;
   if(!need)heavy=c.heavy;
   else{
     heavy={abs:{},sn:{"yt.shorts":0}};
     const up=it.contentDetails&&it.contentDetails.relatedPlaylists&&it.contentDetails.relatedPlaylists.uploads;
     if(up){
-      const pl=await api("playlistItems?part=contentDetails&maxResults=50&playlistId="+encodeURIComponent(up));
-      const items=pl.items||[],ids=items.map(x=>x.contentDetails.videoId);
+      // on lit toutes les vidéos (50 par page, 1 unité de quota par page, 10 pages max)
+      const ids=[],pub={};let tok="",pages=0;
+      do{
+        const pl=await api("playlistItems?part=contentDetails&maxResults=50&playlistId="+encodeURIComponent(up)+(tok?"&pageToken="+encodeURIComponent(tok):""));
+        (pl.items||[]).forEach(x=>{ids.push(x.contentDetails.videoId);pub[x.contentDetails.videoId]=new Date(x.contentDetails.videoPublishedAt).getTime()});
+        tok=pl.nextPageToken||"";pages++;
+      }while(tok&&pages<10);
       if(ids.length){
-        const vd=await api("videos?part=contentDetails,statistics&id="+ids.join(","));
-        const pub={};items.forEach(x=>{pub[x.contentDetails.videoId]=new Date(x.contentDetails.videoPublishedAt).getTime()});
-        const vs=vd.items||[];
+        let vs=[];
+        for(let i=0;i<ids.length;i+=50){
+          const vd=await api("videos?part=contentDetails,statistics&id="+ids.slice(i,i+50).join(","));
+          vs=vs.concat(vd.items||[]);
+        }
         heavy.sn["yt.shorts"]=vs.filter(v=>pub[v.id]>=sinceOf("youtube")&&isoSec(v.contentDetails.duration)<=180).length;
-        if((+st.videoCount||0)<=50){
+        if(!tok){   // toutes les vidéos ont été lues : les totaux sont fiables
           heavy.abs["yt.likes"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).likeCount||0),0);
           heavy.abs["yt.comm"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).commentCount||0),0);
         }
