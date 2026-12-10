@@ -15,6 +15,6 @@
 window.QSC_SEASON = {
   name: "Legends Never Sleep",
   // start: "2026-12-01T00:00:00+01:00",
-  end: "2027-01-05T20:00:00+01:00",
+  end: "2027-01-05T10:00:00+01:00",
   image: "saison1.jpg"
 };
