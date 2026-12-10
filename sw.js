@@ -3,8 +3,8 @@
      apparaît à l'ouverture suivante, sans aucune mise à jour à faire.
    - Hors ligne : la dernière version vue est servie depuis le cache.
    Ce fichier n'a presque jamais besoin d'être modifié. */
-const CACHE = "qsc-v1";
-const SHELL = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "qsc-v2";
+const SHELL = ["./", "index.html", "manifest.json", "icons/icon-192.png", "saison1.jpg", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
