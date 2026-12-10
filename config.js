@@ -10,5 +10,7 @@
    ============================================================ */
 window.QSC_CONFIG = {
   YT_API_KEY: "AIzaSyCvmY4OjqP_e5l1OKNCcTqqr5wCScRcJLU",
-  TWITCH_CLIENT_ID: "c5utznmq5a52pznxioab1y3p599cdv"
+  TWITCH_CLIENT_ID: "c5utznmq5a52pznxioab1y3p599cdv",
+  YT_REFRESH_MIN: 60,     // vérification YouTube toutes les 60 min quand le site est ouvert
+  YT_DAILY_BUDGET: 1500   // plafond d'appels YouTube par jour et par appareil
 };
