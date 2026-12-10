@@ -541,6 +541,8 @@ const BASE = [
   {id:"yt3",p:"youtube",handle:"@GOTEAM-WAI",title:"Gagner du temps de visionnage YouTube",type:"time",target:21600,pts:600},
   {id:"yt4",p:"youtube",handle:"@GOTEAM-WAI",title:"Gagner des abonnés YouTube",target:100,pts:500},
   {id:"yt5",p:"youtube",handle:"@GOTEAM-WAI",title:"Recevoir des commentaires YouTube",target:100,pts:300},
+  {id:"yt6",p:"youtube",handle:"@GOTEAM-WAI",title:"Passer en live sur YouTube",target:1,pts:350},
+  {id:"yt7",p:"youtube",handle:"@GOTEAM-WAI",title:"Publier des vidéos longues sur YouTube",target:3,pts:350},
   {id:"tw1",p:"twitch",handle:"SYPNOTSI",title:"Streamer sur Twitch",type:"time",target:10800,pts:400},
   {id:"tw2",p:"twitch",handle:"SYPNOTSI",title:"Atteindre un pic de spectateurs Twitch",target:11,pts:400},
   {id:"tw3",p:"twitch",handle:"SYPNOTSI",title:"Gagner des followers Twitch",target:100,pts:550},
@@ -1460,7 +1462,7 @@ function seasonTick(){
   const now=Date.now(),left=end-now;
   let txt;
   if(left<=0)txt="Saison terminée";
-  else{const d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);txt=d>0?`Fin dans ${d} j ${h} h`:`Fin dans ${h} h ${pad2(m)} min`}
+  else{const d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);txt=d>0?`Fin dans ${d} j ${h} h ${pad2(m)} min`:`Fin dans ${h} h ${pad2(m)} min`}
   $("#sLeft").textContent=txt;
   const fd=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
   const start=S_.start?new Date(S_.start).getTime():NaN;
@@ -1472,7 +1474,7 @@ function seasonTick(){
   if(okImg){bg.style.backgroundImage=`url("${img}")`;bg.classList.add("img")}else{bg.style.backgroundImage="";bg.classList.remove("img")}
   el.classList.toggle("hasimg",okImg);
 }
-seasonTick();setInterval(seasonTick,30000);
+seasonTick();setInterval(seasonTick,10000);
 
 /* ---------- anti-copie ---------- */
 const editable=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||"");
