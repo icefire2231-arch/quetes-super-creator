@@ -9,6 +9,6 @@
    même, avec saisie à la main.
    ============================================================ */
 window.QSC_CONFIG = {
-  YT_API_KEY: "",
+  YT_API_KEY: "AIzaSyCvmY4OjqP_e5l1OKNCcTqqr5wCScRcJLU",
   TWITCH_CLIENT_ID: "c5utznmq5a52pznxioab1y3p599cdv"
 };
