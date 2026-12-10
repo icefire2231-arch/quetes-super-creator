@@ -1,0 +1,14 @@
+/* ============================================================
+   CONFIGURATION DU SUIVI AUTOMATIQUE (YouTube et Twitch)
+   Ce fichier se modifie une seule fois. Il n'est jamais écrasé
+   quand tu mets à jour index.html.
+   ------------------------------------------------------------
+   YT_API_KEY      : clé API YouTube Data v3 (Google Cloud)
+   TWITCH_CLIENT_ID: "Client ID" de ton application Twitch
+   Laisse "" tant que tu n'as pas la clé : le site marche quand
+   même, avec saisie à la main.
+   ============================================================ */
+window.QSC_CONFIG = {
+  YT_API_KEY: "",
+  TWITCH_CLIENT_ID: ""
+};
