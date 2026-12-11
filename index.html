@@ -1338,6 +1338,8 @@ async function fetchYT(){
         if(!tok){   // toutes les vidéos ont été lues : les totaux sont fiables
           heavy.abs["yt.likes"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).likeCount||0),0);
           heavy.abs["yt.comm"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).commentCount||0),0);
+          // vues : somme des vues de chaque vidéo (se met à jour bien plus vite que le compteur global de la chaîne)
+          heavy.abs["yt.views"]=vs.reduce((a,v)=>a+(+(v.statistics||{}).viewCount||0),0);
         }
       }
     }
@@ -1345,7 +1347,8 @@ async function fetchYT(){
   }
   Object.assign(abs,heavy.abs);Object.assign(sn,heavy.sn);
   const th=(it.snippet&&it.snippet.thumbnails)||{},pic=(th.medium||th.default||{}).url||"";
-  return {abs,sn,pic};
+  const src={};if(heavy.abs&&heavy.abs["yt.views"]!==undefined)src["yt.views"]="v";
+  return {abs,sn,pic,src};
 }
 async function fetchTW(){
   const tk=twToken();if(!tk)throw {auth:true};
@@ -1381,7 +1384,12 @@ function applyAuto(n,res){
   if(res.login&&net.h[n]&&net.h[n].replace(/^@/,"").toLowerCase()!==res.login.toLowerCase()){
     wipeNet(n);fresh=true;net.ss[n]=Date.now();Object.keys(res.sn||{}).forEach(k=>{res.sn[k]=0});
   }
-  Object.entries(res.abs||{}).forEach(([k,v])=>{const d=net.m[k];net.m[k]=(fresh||!d||!d.set)?{b:v,c:v,set:true}:{b:d.b,c:v,set:true}});
+  Object.entries(res.abs||{}).forEach(([k,v])=>{
+    const d=net.m[k],sc=(res.src||{})[k];
+    if(fresh||!d||!d.set){net.m[k]=sc?{b:v,c:v,set:true,src:sc}:{b:v,c:v,set:true}}
+    else if(sc&&(d.src||"c")!==sc){net.m[k]={b:Math.max(0,v-Math.max(0,d.c-d.b)),c:v,set:true,src:sc}}   // nouvelle source : la progression déjà gagnée est conservée
+    else net.m[k]=sc?{b:d.b,c:v,set:true,src:sc}:{b:d.b,c:v,set:true};
+  });
   Object.entries(res.sn||{}).forEach(([k,v])=>{net.m[k]={b:0,c:v,set:true}});
   if(res.login&&net.h[n]!==res.login)net.h[n]=res.login;
   if(res.pic&&/^https:\/\//.test(res.pic))net.pic[n]=res.pic;
