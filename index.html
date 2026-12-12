@@ -267,6 +267,27 @@ details.adv summary{cursor:pointer;font-weight:600}
 .season.t-vert{--s1:#06402e;--s2:#17a06b;--s3:#7ff0b0}
 .season.t-orange{--s1:#6a1f05;--s2:#e0661a;--s3:#ffc15a}
 .season.t-rouge{--s1:#5a0716;--s2:#d3213f;--s3:#ff8a9c}
+.season.warn{border-color:#ff9a3d;box-shadow:0 0 0 2px #ff9a3d77,0 0 30px #ff9a3d66}
+.season.alert{border-color:#ff4560;box-shadow:0 0 0 2px #ff456088,0 0 34px #ff456088}
+.season.warn .sbg::before,.season.alert .sbg::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+.season.warn .sbg::before{background:#ff7a1a30}
+.season.alert .sbg::before{background:#ff2d4a3d}
+.season.warn .sclock{border-color:#ffa94d;color:#ffa94d}
+.season.alert .sclock{border-color:#ff6b81;color:#ff6b81}
+.swarn{font-weight:800;font-size:.8rem;border-radius:99px;padding:4px 12px;background:#0a0420e6;border:2px solid currentColor}
+.season.warn .swarn{color:#ffa94d}
+.season.alert .swarn{color:#ff6b81}
+@keyframes spulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:no-preference){.season.alert .sclock{animation:spulse 1.4s ease-in-out infinite}}
+.hcard{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px;background:var(--panel)}
+.hban{position:relative;min-height:160px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#2a1170,#6a2bd1 60%,#c04bf0);background-size:cover;background-position:center 40%;color:#fff;isolation:isolate}
+.hban::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0a0420d9,#0a042030 75%)}
+.hban h3{margin:0 0 8px;font-size:clamp(1.3rem,4.5vw,1.9rem);font-style:italic;text-transform:uppercase;font-weight:800;line-height:1;text-shadow:0 2px 0 #1a0a4a}
+.hban small{align-self:flex-start;background:#0a042099;border-radius:99px;padding:3px 12px;color:#e9ddff}
+.hchips{display:flex;flex-wrap:wrap;gap:8px}
+.hbody{padding:12px 16px}
+.hbody summary{cursor:pointer;font-weight:700}
+.hbody ul{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
 .sbg{position:absolute;inset:0;z-index:-3;background-size:cover;background-position:center 40%}
 .season.hasimg{min-height:270px}
 .season.hasimg .sart{display:none}
@@ -314,7 +335,7 @@ details.adv summary{cursor:pointer;font-weight:600}
     <div class="sbg" id="sBg"></div>
     <div class="sart" aria-hidden="true"><i class="stars"></i><i class="moon"></i>
       <svg class="hills" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 70V42Q40 24 90 40T200 36T310 44T400 30V70Z" fill="#12062e" opacity=".9"/><path d="M52 52v-10a7 7 0 0 1 14 0v10zM246 54v-11a7 7 0 0 1 14 0v11zM330 50v-9a6 6 0 0 1 12 0v9z" fill="#0a0420"/></svg></div>
-    <div class="stop"><span class="sclock"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b id="sLeft"></b></span><span class="sdates" id="sDates"></span></div>
+    <div class="stop"><span class="sclock"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b id="sLeft"></b></span><span class="swarn" id="sWarn" hidden></span><span class="sdates" id="sDates"></span></div>
     <h2 class="stitle" id="sName"></h2>
     <div class="sbot"><span class="sp">Quêtes <b id="sbQ">0/12</b></span><span class="sp">Points <b id="sbP">0 pts</b></span></div>
     <div class="sprog" id="sProg" hidden><i></i></div>
@@ -342,6 +363,7 @@ details.adv summary{cursor:pointer;font-weight:600}
     <button class="tab" role="tab" data-tab="quetes" aria-selected="true">Quêtes</button>
     <button class="tab" role="tab" data-tab="objectifs" aria-selected="false">Mes objectifs</button>
     <button class="tab" role="tab" data-tab="reseaux" aria-selected="false">Réseaux</button>
+    <button class="tab" role="tab" data-tab="historique" aria-selected="false">Historique</button>
     <button class="tab" role="tab" data-tab="compte" aria-selected="false">Compte</button>
     <button class="tab" role="tab" data-tab="installer" id="tabInstall" aria-selected="false">Installer l'app</button>
     <button class="me" id="me" data-tab="compte" aria-label="Changer de profil"><i id="meI">?</i><span id="meN"></span></button>
@@ -403,13 +425,21 @@ details.adv summary{cursor:pointer;font-weight:600}
       <p class="help"><b>YouTube et Twitch</b> peuvent se mettre à jour tout seuls (voir le bloc de chaque réseau). <b>Instagram, TikTok et Snapchat</b> restent à saisir à la main : relever un compteur prend quelques secondes.</p>
       <div style="margin-bottom:14px"><button class="go" data-connect>Connecter mes réseaux</button></div>
       <label class="sw"><input type="checkbox" id="syncChk"> Mettre à jour mes quêtes automatiquement avec ces chiffres</label>
-      <label class="sw" style="margin-top:10px"><input type="checkbox" id="autoResetChk"> Repartir de zéro automatiquement le 1er de chaque mois</label>
+      <p class="help" style="margin-top:10px">À la fin de chaque saison, tes compteurs repartent automatiquement de 0. Pense alors à régler tes nouveaux objectifs.</p>
       <div style="margin-top:14px"><button class="mini" id="newMonth">Nouvelle saison : tout repartir de zéro</button></div>
     </div>
     <div id="netpanels"></div>
   </section>
 
   <!-- ONGLET COMPTE -->
+  <section id="tab-historique" hidden>
+    <div class="panel">
+      <h2>Historique des saisons</h2>
+      <p class="help">À la fin de chaque saison, ton bilan est gardé ici : la bannière, les quêtes réussies et tes chiffres.</p>
+      <div id="histList"></div>
+    </div>
+  </section>
+
   <section id="tab-compte" hidden>
     <div class="cols">
       <div class="panel">
@@ -593,6 +623,7 @@ const $=s=>document.querySelector(s);
 let filter="all";
 
 /* ---------- état & profils ---------- */
+const okImgName=v=>typeof v==="string"&&v.length<=80&&/^[\w./%-]+$/.test(v)&&!v.includes("..")?v:"";
 function fix(p){
   p.prog=p.prog&&typeof p.prog==="object"?p.prog:{};
   p.ov=p.ov&&typeof p.ov==="object"?p.ov:{};
@@ -616,6 +647,15 @@ function fix(p){
   p.net.since=+p.net.since||0;
   p.net.ss=p.net.ss&&typeof p.net.ss==="object"?p.net.ss:{};
   Object.keys(p.net.ss).forEach(n=>{if(!NETS.includes(n))delete p.net.ss[n];else p.net.ss[n]=+p.net.ss[n]||0});
+  p.net.cend=typeof p.net.cend==="string"&&p.net.cend.length<=40?p.net.cend:"";
+  p.net.cname=typeof p.net.cname==="string"?p.net.cname.slice(0,60):"";p.net.cimg=okImgName(p.net.cimg);p.net.cstart=typeof p.net.cstart==="string"?p.net.cstart.slice(0,40):"";
+  {const num=(v,max)=>{v=+v;return isFinite(v)&&v>=0?Math.min(max,Math.round(v)):0};
+   p.hist=(Array.isArray(p.hist)?p.hist:[]).slice(0,12).map(h=>{
+    if(!h||typeof h!=="object")return null;
+    const st={};["v","l","c","sh","sb"].forEach(k=>{if(h.st&&typeof h.st==="object"&&h.st[k]!==undefined&&h.st[k]!==null)st[k]=num(h.st[k],1e12)});
+    return {n:typeof h.n==="string"&&h.n?h.n.slice(0,60):"Saison",i:okImgName(h.i),s:num(h.s,4e12),e:num(h.e,4e12),pts:num(h.pts,1e9),tot:num(h.tot,99),
+      d:(Array.isArray(h.d)?h.d:[]).filter(x=>typeof x==="string").slice(0,24).map(x=>x.slice(0,120)),st};
+   }).filter(Boolean)}
   p.net.autoReset=!!p.net.autoReset;p.net.season=typeof p.net.season==="string"?p.net.season.slice(0,7):"";
   p.net.pic=p.net.pic&&typeof p.net.pic==="object"?p.net.pic:{};
   Object.keys(p.net.pic).forEach(n=>{const v=p.net.pic[n];if(!NETS.includes(n)||typeof v!=="string"||v.length>40000||!/^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/.test(v))delete p.net.pic[n]});
@@ -655,10 +695,11 @@ const fmt=(q,v)=>q.type==="time"?`${Math.floor(v/3600)} h ${String(Math.floor(v%
 /* ---------- onglets ---------- */
 function showTab(t){
   if(t==="installer"&&standalone())t="quetes";
-  ["quetes","objectifs","reseaux","compte","installer"].forEach(k=>{$("#tab-"+k).hidden=k!==t});
+  ["quetes","objectifs","reseaux","historique","compte","installer"].forEach(k=>{$("#tab-"+k).hidden=k!==t});
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
   if(t==="objectifs")renderGoals();
   if(t==="reseaux")renderNets();
+  if(t==="historique")renderHist();
   if(t==="compte")renderAccount();
   history.replaceState(null,"","#"+t);
 }
@@ -977,7 +1018,7 @@ function renderAccount(){
   $("#codeOut").value=enc({name:S.cur,data:P()});
   renderMe();renderAppPanel();
 }
-function switchTo(n){S.cur=n;clearPend();save();shown=0;renderAll();renderAccount();toast(`Profil « ${n} » chargé`)}
+function switchTo(n){S.cur=n;clearPend();checkSeason();save();shown=0;renderAll();renderAccount();toast(`Profil « ${n} » chargé`)}
 let rmArm="";
 $("#plist").addEventListener("click",e=>{
   const sw=e.target.closest("[data-sw]"),rm=e.target.closest("[data-rm]");
@@ -1172,7 +1213,7 @@ function netHTML(n){
     ${METRICS.filter(m=>m.n===n).map(mrowHTML).join("")}
   </div>`;
 }
-function renderNets(){$("#netpanels").innerHTML=NETS.map(netHTML).join("");$("#syncChk").checked=P().net.sync;$("#autoResetChk").checked=P().net.autoReset}
+function renderNets(){$("#netpanels").innerHTML=NETS.map(netHTML).join("");$("#syncChk").checked=P().net.sync}
 
 /* liaison avec les quêtes */
 function syncQuest(m){
@@ -1241,29 +1282,73 @@ $("#syncChk").addEventListener("change",e=>{
   else toast("Synchronisation désactivée");
 });
 const curSeason=()=>{const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)};
+function snapshotSeason(){
+  // Garde le bilan de la saison qui se termine (bannière, quêtes réussies, chiffres) avant la remise à zéro.
+  const P_=P(),net=P_.net,Q=quests(),done=Q.filter(isDone),S_=window.QSC_SEASON||{};
+  const st={};
+  [["v","yt.views"],["l","yt.likes"],["c","yt.comm"],["sh","yt.shorts"],["sb","yt.subs"]].forEach(([a,k])=>{
+    const m=METRICS.find(x=>x.k===k),d=net.m[k];if(m&&d&&d.set)st[a]=Math.max(0,Math.round(dVal(m,d)))});
+  if(!done.length&&!(st.v||st.l||st.c||st.sh))return;
+  const cur=net.cend?Date.parse(net.cend):NaN,now=Date.now();
+  P_.hist=[{n:String(net.cname||S_.name||"Saison").slice(0,60),i:okImgName(net.cimg||S_.image||""),s:Date.parse(net.cstart)||0,
+    e:(isNaN(cur)||cur>now)?now:cur,pts:done.reduce((a,q)=>a+q.pts,0),tot:Q.length,d:done.map(q=>String(q.title).slice(0,120)).slice(0,24),st},...(P_.hist||[])].slice(0,12);
+}
+function renderHist(){
+  const el=$("#histList");if(!el)return;
+  const H=P().hist||[];
+  if(!H.length){el.innerHTML='<p class="empty">Aucune saison terminée pour l\'instant. À la fin de la saison, ton bilan sera gardé ici.</p>';return}
+  const L={v:"vues",l:"J'aime",c:"commentaires",sh:"Shorts",sb:"nouveaux abonnés"};
+  const fd=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}),nf=v=>Number(v).toLocaleString("fr-FR");
+  el.innerHTML=H.map(h=>{
+    const bg=h.i?` style="background-image:url(&quot;${esc(h.i)}&quot;),linear-gradient(135deg,#2a1170,#6a2bd1 60%,#c04bf0)"`:"";
+    const dates=h.s?`Du ${fd(h.s)} au ${fd(h.e)}`:`Terminée le ${fd(h.e)}`;
+    const chips=[`<span class="sp">Quêtes <b>${h.d.length}/${h.tot}</b></span>`,`<span class="sp">Points <b>${nf(h.pts)} pts</b></span>`]
+      .concat(Object.keys(L).filter(k=>h.st&&h.st[k]!==undefined).map(k=>`<span class="sp">${L[k]} <b>${nf(h.st[k])}</b></span>`)).join("");
+    const list=h.d.length?`<details><summary>Quêtes réussies (${h.d.length})</summary><ul>${h.d.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`:`<p class="help">Aucune quête terminée cette saison.</p>`;
+    return `<article class="hcard"><div class="hban"${bg}><small>${esc(dates)}</small><div><h3>${esc(h.n)}</h3><div class="hchips">${chips}</div></div></div><div class="hbody">${list}</div></article>`;
+  }).join("");
+}
 function resetSeason(only){
   const net=P().net,now=Date.now();
+  if(!only){snapshotSeason();net.cend="";P().prog={};clearPend()}   // nouvelle saison : bilan gardé, quêtes et compteurs repartent de 0
   METRICS.filter(m=>!only||m.n===only).forEach(m=>{
     const d=net.m[m.k];if(!d)return;
     if(m.abs||m.sn){d.b=0;d.c=0}else d.b=d.c;
   });
   (only?[only]:NETS).forEach(n=>{net.ss[n]=now;if(autoState[n])autoState[n].yc=null});
-  if(!only||only==="youtube")delete net.acc;
+  if(!only||only==="youtube"){delete net.acc;delete net.vid}
   if(!only)net.season=curSeason();
   save();if(net.sync)syncAll();
   renderNets();renderNetbar();
+  if(!only){renderGrid();stats();renderHist()}
   autoAll(true);
 }
 function checkSeason(){
-  const net=P().net;if(!net.autoReset)return;
+  const S_=window.QSC_SEASON;
+  if(S_&&S_.end&&!isNaN(Date.parse(S_.end))){checkSeasonEnd(S_);return}
+  const net=P().net;if(!net.autoReset)return;   // sans saison définie : ancien mode, le 1er de chaque mois
   if(!net.season){net.season=curSeason();save();return}
   if(net.season!==curSeason()){resetSeason();toast("Nouvelle saison : compteurs remis à zéro")}
 }
+function seasonMeta(net,S_){
+  const n=String(S_.name||"Saison en cours").slice(0,60),i=okImgName(S_.image),st=typeof S_.start==="string"?S_.start.slice(0,40):"";
+  if(net.cname!==n||net.cimg!==i||net.cstart!==st){net.cname=n;net.cimg=i;net.cstart=st;save()}
+}
+function checkSeasonEnd(S_){
+  // net.cend = date de fin de la saison que ce joueur est en train de compter.
+  // Dès qu'elle est passée, le bilan est gardé dans l'historique et tout repart de 0 (même si le joueur n'était pas là à la fin).
+  const net=P().net,now=Date.now(),end=Date.parse(S_.end),cur=net.cend?Date.parse(net.cend):NaN;
+  if(!isNaN(cur)&&cur<=now){
+    resetSeason();   // garde le bilan, remet tout à zéro et vide net.cend
+    toast("Nouvelle saison : tes compteurs repartent de 0. Règle tes objectifs !");
+  }
+  if(end>now){
+    if(!net.cend){net.cend=S_.end;seasonMeta(net,S_);save()}                                       // on suit la saison en cours
+    else if(net.cend!==S_.end&&Date.parse(net.cend)>now){net.cend=S_.end;seasonMeta(net,S_);save()}  // fin décalée avant d'être atteinte : pas de remise à zéro
+    else if(net.cend===S_.end)seasonMeta(net,S_);
+  }
+}
 $("#newMonth").addEventListener("click",e=>twice(e.currentTarget,"nm",()=>{resetSeason();toast("Nouvelle saison : tous les compteurs repartent de 0")}));
-$("#autoResetChk").addEventListener("change",e=>{
-  P().net.autoReset=e.target.checked;if(e.target.checked)P().net.season=curSeason();save();
-  toast(e.target.checked?"Remise à zéro automatique activée (le 1er de chaque mois)":"Remise à zéro automatique désactivée");
-});
 $("#netrow").addEventListener("click",e=>{
   const c=e.target.closest("[data-net]");if(!c)return;
   showTab("reseaux");setTimeout(()=>{const el=$("#net-"+c.dataset.net);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60);
@@ -1516,9 +1601,11 @@ function seasonTick(){
   const end=new Date(S_.end).getTime();if(isNaN(end)){el.hidden=true;return}
   el.hidden=false;
   const theme=["violet","bleu","vert","orange","rouge"].includes(S_.theme)?S_.theme:"violet";
-  el.className="season t-"+theme;
   $("#sName").textContent=String(S_.name||"Saison en cours").slice(0,60);
   const now=Date.now(),left=end-now;
+  const warn=left<=3*864e5?"alert":left<=7*864e5?"warn":"";   // 7 j → 3 j : orange ; 3 j → 0 : rouge
+  el.className="season t-"+(warn==="alert"?"rouge":warn==="warn"?"orange":theme)+(warn?" "+warn:"");
+  const sw=$("#sWarn");sw.hidden=!warn||left<=0;sw.textContent=warn==="alert"?"Derniers jours !":"Dernière semaine !";
   let txt;
   if(left<=0)txt="Saison terminée";
   else{const d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);txt=d>0?`Fin dans ${d} j ${h} h ${pad2(m)} min`:`Fin dans ${h} h ${pad2(m)} min`}
@@ -1542,10 +1629,10 @@ const editable=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||"");
 document.querySelectorAll("img").forEach(i=>i.setAttribute("draggable","false"));
 
 /* ---------- démarrage ---------- */
-function renderAll(){renderChips();renderGrid();stats();renderMe();renderPicker();renderNetbar();renderNets()}
+function renderAll(){renderChips();renderGrid();stats();renderMe();renderPicker();renderNetbar();renderNets();renderHist()}
 renderAll();
 twReturn();
-const h=location.hash.slice(1);if(["objectifs","reseaux","compte","installer"].includes(h))showTab(h);
+const h=location.hash.slice(1);if(["objectifs","reseaux","historique","compte","installer"].includes(h))showTab(h);
 setTimeout(autoAll,900);
 setInterval(()=>{if(document.visibilityState==="visible")autoAll()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoAll(false,true)});
