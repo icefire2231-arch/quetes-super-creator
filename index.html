@@ -331,6 +331,11 @@ details.adv summary{cursor:pointer;font-weight:600}
   <span class="cbtn"><button class="no" id="bNo">Plus tard</button><button class="yes" id="bYes">Installer</button></span>
 </div>
 <div class="wrap">
+  <aside class="panel" id="recoverHint" hidden>
+    <b>Première fois sur cet appareil ?</b>
+    <p class="help" style="margin:6px 0 12px">Ta progression est enregistrée dans le navigateur ou l'app où tu l'as faite. Si tu as déjà joué ailleurs (PC, autre navigateur, app installée), retrouve ton compte avec ton <b>code de sauvegarde</b> : sur l'autre appareil, onglet Compte, « Copier le code ».</p>
+    <div class="row"><button class="go" data-tab="compte">Retrouver mon compte</button><button class="btn" id="hintX" style="--a:var(--violet)">Je suis nouveau</button></div>
+  </aside>
   <section class="season" id="season" hidden aria-label="Saison en cours">
     <div class="sbg" id="sBg"></div>
     <div class="sart" aria-hidden="true"><i class="stars"></i><i class="moon"></i>
@@ -671,13 +676,17 @@ function fix(p){
 }
 const blank=()=>fix({prog:{},ov:{},custom:[]});
 let S={cur:"Joueur",profiles:{Joueur:blank()}};
+let rawSaved="";
 try{
-  const raw=localStorage.getItem(KEY);
-  if(raw)S=JSON.parse(raw);
+  const raw=localStorage.getItem(KEY);rawSaved=raw||"";
+  if(raw){try{S=JSON.parse(raw)}catch(e){try{localStorage.setItem(KEY+"-corrupt",raw)}catch(x){}}}
   else{const o=localStorage.getItem(OLD);if(o)S.profiles.Joueur.prog=JSON.parse(o)}
 }catch(e){}
-if(!S.profiles||!S.profiles[S.cur]){S={cur:"Joueur",profiles:{Joueur:blank()}}}
-Object.values(S.profiles).forEach(fix);
+if(!S||typeof S!=="object"||!S.profiles||typeof S.profiles!=="object"||!S.profiles[S.cur]){
+  if(rawSaved){try{localStorage.setItem(KEY+"-corrupt",rawSaved)}catch(x){}}   // on garde une copie avant de repartir d'un profil vide
+  S={cur:"Joueur",profiles:{Joueur:blank()}}}
+Object.keys(S.profiles).forEach(k=>{try{S.profiles[k]=fix(S.profiles[k])}catch(e){S.profiles[k]=blank()}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}   // demande au navigateur de ne pas effacer les données
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=()=>S.profiles[S.cur];
 
@@ -1629,7 +1638,13 @@ const editable=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||"");
 document.querySelectorAll("img").forEach(i=>i.setAttribute("draggable","false"));
 
 /* ---------- démarrage ---------- */
-function renderAll(){renderChips();renderGrid();stats();renderMe();renderPicker();renderNetbar();renderNets();renderHist()}
+function renderHint(){
+  const el=$("#recoverHint");if(!el)return;
+  const n=P(),empty=!Object.keys(n.net.h||{}).length&&!Object.keys(n.prog).length&&!n.custom.length&&!n.hist.length;
+  el.hidden=!(empty&&LS.get("qsc-hint-x")!=="1");
+}
+$("#hintX").addEventListener("click",()=>{LS.set("qsc-hint-x","1");renderHint()});
+function renderAll(){renderHint();renderChips();renderGrid();stats();renderMe();renderPicker();renderNetbar();renderNets();renderHist()}
 renderAll();
 twReturn();
 const h=location.hash.slice(1);if(["objectifs","reseaux","historique","compte","installer"].includes(h))showTab(h);
