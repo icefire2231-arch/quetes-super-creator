@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.ggpht.com https://*.googleusercontent.com https://static-cdn.jtvnw.net; connect-src 'self' https://www.googleapis.com https://api.twitch.tv https://id.twitch.tv; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.ggpht.com https://*.googleusercontent.com https://static-cdn.jtvnw.net; connect-src 'self' https://www.googleapis.com https://api.twitch.tv https://id.twitch.tv https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quêtes Super Creator</title>
@@ -446,6 +446,7 @@ details.adv summary{cursor:pointer;font-weight:600}
   </section>
 
   <section id="tab-compte" hidden>
+    <div class="panel" id="syncBox" hidden></div>
     <div class="cols">
       <div class="panel">
         <h2>Mes profils</h2>
@@ -672,6 +673,7 @@ function fix(p){
   Object.keys(p.net.m).forEach(k=>{const v=p.net.m[k];if(!METRICS.some(x=>x.k===k)||!v||typeof v!=="object")delete p.net.m[k];else p.net.m[k]={b:Math.max(0,+v.b||0),c:Math.max(0,+v.c||0),set:!!v.set}});
   if(p.net.vid&&typeof p.net.vid==="object"&&!Array.isArray(p.net.vid)){const o={};Object.keys(p.net.vid).slice(0,120).forEach(id=>{const a=p.net.vid[id];if(/^[A-Za-z0-9_-]{11}$/.test(id)&&Array.isArray(a)&&a.length===3&&a.every(x=>typeof x==="number"&&isFinite(x)&&x>=0&&x<1e12))o[id]=a.slice()});p.net.vid=o}else delete p.net.vid;
   if(p.net.acc&&typeof p.net.acc==="object"&&!Array.isArray(p.net.acc)){const o={};["yt.views","yt.likes","yt.comm","yt.shorts"].forEach(k=>{const v=+p.net.acc[k];o[k]=isFinite(v)?Math.max(-1e9,Math.min(1e9,v)):0});p.net.acc=o}else delete p.net.acc;
+  p.mt=+p.mt>0?Math.round(+p.mt):0;
   return p;
 }
 const blank=()=>fix({prog:{},ov:{},custom:[]});
@@ -687,7 +689,7 @@ if(!S||typeof S!=="object"||!S.profiles||typeof S.profiles!=="object"||!S.profil
   S={cur:"Joueur",profiles:{Joueur:blank()}}}
 Object.keys(S.profiles).forEach(k=>{try{S.profiles[k]=fix(S.profiles[k])}catch(e){S.profiles[k]=blank()}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}   // demande au navigateur de ne pas effacer les données
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{P().mt=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSoon()};
 const P=()=>S.profiles[S.cur];
 
 /* ---------- quêtes effectives ---------- */
@@ -709,6 +711,7 @@ function showTab(t){
   if(t==="objectifs")renderGoals();
   if(t==="reseaux")renderNets();
   if(t==="historique")renderHist();
+  if(t==="compte")renderSync();
   if(t==="compte")renderAccount();
   history.replaceState(null,"","#"+t);
 }
@@ -1512,7 +1515,10 @@ async function refreshNet(n,opt={}){
   }catch(e){
     st.err=errMsg(e);if(opt.toast)toast(st.err);
     if(e&&(e.budget||e.reason==="quotaExceeded"||e.reason==="dailyLimitExceeded"))st.pauseUntil=Date.now()+30*60000;
-    if(e&&e.auth&&n==="twitch"){try{localStorage.removeItem(twKey())}catch(x){}}
+    if(e&&e.auth&&n==="twitch"){try{localStorage.removeItem(twKey())}catch(x){}
+      st.err="Connexion Twitch expirée : reconnecte-toi";toast(st.err);
+      // sur ordinateur, Twitch renvoie tout de suite si l'app est déjà autorisée : on tente une reconnexion automatique (max 1 fois / 6 h)
+      if(!isMobile()&&Date.now()-(+LS.get("qsc-tw-auto")||0)>6*36e5){LS.set("qsc-tw-auto",String(Date.now()));setTimeout(startTwitchLogin,1500)}}
   }finally{busy[n]=false;st.busy=false;paintAuto(n)}
 }
 const minFor=n=>((n==="youtube"?+CFG.YT_REFRESH_MIN||60:+CFG.TWITCH_REFRESH_MIN||2)*60000)-5000;
@@ -1637,6 +1643,92 @@ const editable=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||"");
 ["copy","cut"].forEach(t=>document.addEventListener(t,e=>{if(!editable(document.activeElement))e.preventDefault()}));
 document.querySelectorAll("img").forEach(i=>i.setAttribute("draggable","false"));
 
+/* ---------- sauvegarde en ligne (Firestore, sans compte) ----------
+   Le code de récupération (16 caractères) sert d'identifiant ET de clé de chiffrement : le serveur ne voit que des données chiffrées. */
+const FB=()=>{const c=window.QSC_CONFIG||{};return c.FIREBASE_PROJECT_ID&&c.FIREBASE_API_KEY?{p:c.FIREBASE_PROJECT_ID,k:c.FIREBASE_API_KEY}:null};
+const syncGet=()=>{try{const o=JSON.parse(LS.get("qsc-sync")||"null");return o&&/^[A-HJ-NP-Z2-9]{16}$/.test(o.c)?o:null}catch(e){return null}};
+const syncSet=o=>LS.set("qsc-sync",JSON.stringify(o));
+const newCode=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return [...crypto.getRandomValues(new Uint8Array(16))].map(x=>A[x%32]).join("")};
+const fmtCode=c=>c.match(/.{4}/g).join("-");
+const b64=u=>{let t="";for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const sha=async t=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)));
+async function syncKeys(c){const id=[...await sha("id:"+c)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  return {id,key:await crypto.subtle.importKey("raw",await sha("key:"+c),"AES-GCM",false,["encrypt","decrypt"])}}
+const syncUrl=id=>{const f=FB();return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(f.p)}/databases/(default)/documents/qsc_backups/${id}?key=${encodeURIComponent(f.k)}`};
+const syncErr=e=>{const m=String(e&&e.message||e);return /HTTP 403/.test(m)?"Le serveur refuse l'accès (règles Firestore non publiées ?)":/HTTP 400/.test(m)?"Clé Firebase invalide":/HTTP 404/.test(m)?"Base Firestore introuvable":/HTTP 429/.test(m)?"Trop de demandes, réessaie plus tard":/Failed to fetch|NetworkError|Load failed/.test(m)?"Pas de connexion au serveur":m};
+async function syncPush(){
+  const sy=syncGet();if(!FB()||!sy)return;
+  const {id,key}=await syncKeys(sy.c),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(S))));
+  const r=await fetch(syncUrl(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{d:{stringValue:b64(iv)+"."+b64(ct)},t:{integerValue:String(Date.now())}}})});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  syncSet({...syncGet(),t:Date.now(),err:""});
+}
+async function syncPull(c){
+  const {id,key}=await syncKeys(c),r=await fetch(syncUrl(id));
+  if(r.status===404)return null;if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json(),v=(j.fields&&j.fields.d&&j.fields.d.stringValue)||"",[a,b]=v.split(".");
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(a)},key,unb64(b))));
+}
+function syncMerge(R,force){
+  if(!R||typeof R!=="object"||!R.profiles||typeof R.profiles!=="object")return false;
+  let ch=false;
+  Object.keys(R.profiles).slice(0,20).forEach(n=>{const nm=clean(n);if(!nm)return;let rp;try{rp=fix(R.profiles[n])}catch(e){return}
+    const lp=S.profiles[nm];if(force||!lp||rp.mt>(+lp.mt||0)){S.profiles[nm]=rp;ch=true}});
+  if(force&&typeof R.cur==="string"&&S.profiles[clean(R.cur)])S.cur=clean(R.cur);
+  if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  return ch;
+}
+let syncT=0,syncBusy=false,syncLast="",syncOpened=0;
+function syncSoon(){try{const sy=syncGet();if(!FB()||!sy||sy.off)return;clearTimeout(syncT);syncT=setTimeout(syncRun,15000)}catch(e){}}
+async function syncRun(force){
+  const sy=syncGet();if(syncBusy||!FB()||!sy||sy.off)return;
+  const h=JSON.stringify(S,(k,v)=>k==="last"||k==="mt"?undefined:v);if(!force&&h===syncLast)return;
+  const wait=90000-(Date.now()-(sy.t||0));if(!force&&wait>0){clearTimeout(syncT);syncT=setTimeout(syncRun,wait);return}
+  syncBusy=true;
+  try{await syncPush();syncLast=h}catch(e){syncSet({...syncGet(),err:syncErr(e)});if(force)throw e}
+  finally{syncBusy=false;renderSync()}
+}
+const emptyProfile=()=>{const n=P();return !Object.keys(n.net.h||{}).length&&!Object.keys(n.prog).length&&!n.custom.length&&!n.hist.length};
+async function syncOpen(){
+  if(!FB()||Date.now()-syncOpened<3e5)return;syncOpened=Date.now();
+  let sy=syncGet();
+  if(!sy&&!emptyProfile()){sy={c:newCode()};syncSet(sy);toast("Sauvegarde en ligne activée : note ton code dans l'onglet Compte")}
+  if(!sy||sy.off)return;
+  try{const R=await syncPull(sy.c);if(R&&syncMerge(R,false))renderAll();syncLast="";syncSoon()}
+  catch(e){syncSet({...syncGet(),err:syncErr(e)})}
+  renderSync();
+}
+function renderSync(){
+  const el=$("#syncBox");if(!el)return;
+  if(!FB()){el.hidden=true;return}
+  el.hidden=false;const sy=syncGet(),on=sy&&!sy.off;
+  el.innerHTML="<h2>Sauvegarde en ligne</h2>"+(on
+    ?`<p class="help">✓ Ta progression est sauvegardée automatiquement${sy.t?" (dernière fois à "+hhmm(sy.t)+")":""}. ${sy.err?"<b>⚠ "+esc(sy.err)+"</b>":""}</p>
+      <label class="field">Ton code de récupération (note-le : il permet de retrouver ton compte sur un autre appareil)<input class="in" id="syncCode" readonly value="${fmtCode(sy.c)}"></label>
+      <div class="row"><button class="btn" id="syncNow">Sauvegarder maintenant</button><button class="btn" id="syncCopy">Copier le code</button><button class="btn" id="syncOff">Désactiver ici</button></div>`
+    :`<p class="help">Active la sauvegarde en ligne pour retrouver ta progression si tu changes de téléphone ou de navigateur. Tes données sont chiffrées avec ton code.</p>
+      <div class="row"><button class="go" id="syncOn">Activer la sauvegarde en ligne</button></div>`)
+    +`<label class="field" style="margin-top:14px">J'ai déjà un code de récupération<input class="in" id="syncIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"></label>
+      <div class="row"><button class="btn" id="syncRestore">Retrouver mon compte</button></div><p class="msg" id="syncMsg" role="status"></p>`;
+}
+document.addEventListener("click",async e=>{
+  const id=e.target&&e.target.id;if(!id||!id.startsWith("sync"))return;
+  try{
+    if(id==="syncOn"){const o=syncGet()||{c:newCode()};syncSet({c:o.c,t:o.t});renderSync();await syncRun(true);renderSync();say("#syncMsg","Sauvegarde activée. Note ton code de récupération.",true)}
+    else if(id==="syncNow"){await syncRun(true);say("#syncMsg","Sauvegardé ✓",true)}
+    else if(id==="syncCopy"){const sy=syncGet();try{await navigator.clipboard.writeText(fmtCode(sy.c))}catch(x){$("#syncCode").select();document.execCommand("copy")}say("#syncMsg","Code copié.",true)}
+    else if(id==="syncOff"){syncSet({...syncGet(),off:true});renderSync()}
+    else if(id==="syncRestore"){
+      const c=$("#syncIn").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+      if(!/^[A-HJ-NP-Z2-9]{16}$/.test(c))return say("#syncMsg","Code invalide : 16 lettres et chiffres.",false);
+      const R=await syncPull(c);if(!R)return say("#syncMsg","Aucune sauvegarde trouvée avec ce code.",false);
+      if(!syncMerge(R,true))return say("#syncMsg","Sauvegarde vide ou illisible.",false);
+      syncSet({c});syncLast="";renderAll();renderSync();say("#syncMsg","Compte retrouvé ✓ avec sa progression. Pour Twitch, appuie sur « Se connecter avec Twitch » une fois.",true);syncSoon();
+    }
+  }catch(err){say("#syncMsg",syncErr(err)+(id==="syncRestore"?" — code incorrect ou sauvegarde illisible ?":""),false)}
+});
 /* ---------- démarrage ---------- */
 function renderHint(){
   const el=$("#recoverHint");if(!el)return;
@@ -1648,9 +1740,9 @@ function renderAll(){renderHint();renderChips();renderGrid();stats();renderMe();
 renderAll();
 twReturn();
 const h=location.hash.slice(1);if(["objectifs","reseaux","historique","compte","installer"].includes(h))showTab(h);
-setTimeout(autoAll,900);
+setTimeout(autoAll,900);renderSync();syncOpen();
 setInterval(()=>{if(document.visibilityState==="visible")autoAll()},60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoAll(false,true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){autoAll(false,true);syncOpen()}});
 </script>
 </body>
 </html>
