@@ -1278,7 +1278,7 @@ $("#netpanels").addEventListener("click",e=>{
   const panel=e.target.closest(".net");if(!panel)return;const n=panel.dataset.net,name=PLATFORMS[n].name;
   const row=e.target.closest(".mrow");
   if(e.target.closest("[data-refresh]"))return refreshNet(n,{toast:true,min:n==="youtube"?60000:15000});
-  if(e.target.closest("[data-twlogin]"))return startTwitchLogin();
+  if(e.target.closest("[data-twlogin]"))return startTwitchLogin(true);
   if(e.target.closest("[data-twpaste]")){const i=panel.querySelector("[data-twcode]");return useTwCode(((i&&i.value)||"").trim().replace(/^OAuth\s+/i,""))}
   if(e.target.closest("[data-mok]"))return commitRow(row);
   if(e.target.closest("[data-mno]")){const m=METRICS.find(x=>x.k===row.dataset.mk);row.outerHTML=mrowHTML(m);return}
@@ -1532,12 +1532,12 @@ function autoAll(force,soon){
   // soon : retour sur le site après une absence -> on rafraîchit si le dernier relevé a plus de 5 min
   checkSeason();["youtube","twitch"].forEach(n=>{if(autoReady(n))refreshNet(n,{min:force?0:(soon?Math.min(minFor(n),295000):minFor(n))})})}
 /* connexion Twitch (sans serveur) : on récupère un jeton dans l'adresse au retour */
-function startTwitchLogin(){
+function startTwitchLogin(force){
   if(!twCid())return toast("Client ID Twitch manquant dans config.js");
   const state=Math.random().toString(36).slice(2)+Date.now().toString(36);
   LS.set("qsc-tw-state",state);
   const redirect=location.origin+location.pathname;
-  location.href="https://id.twitch.tv/oauth2/authorize?client_id="+encodeURIComponent(twCid())+"&redirect_uri="+encodeURIComponent(redirect)+"&response_type=token&scope="+encodeURIComponent("moderator:read:followers")+"&state="+encodeURIComponent(state);
+  location.href="https://id.twitch.tv/oauth2/authorize?client_id="+encodeURIComponent(twCid())+"&redirect_uri="+encodeURIComponent(redirect)+"&response_type=token&scope="+encodeURIComponent("moderator:read:followers")+"&state="+encodeURIComponent(state)+(force===true?"&force_verify=true":"");
 }
 const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
 const isMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1606,7 +1606,7 @@ $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()})
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeModal()});
 $("#mList").addEventListener("click",e=>{
   const r=e.target.closest(".mr");if(!r)return;
-  if(e.target.closest("[data-m-twlogin]"))return startTwitchLogin();
+  if(e.target.closest("[data-m-twlogin]"))return startTwitchLogin(true);
   if(e.target.closest("[data-m-conn]")&&connectNet(r.dataset.n,r.querySelector("[data-m-h]").value))renderModal();
 });
 $("#mList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.hasAttribute("data-m-h")){e.preventDefault();e.target.closest(".mr").querySelector("[data-m-conn]").click()}});
@@ -1743,7 +1743,7 @@ function renderHint(){
 }
 $("#hintX").addEventListener("click",()=>{LS.set("qsc-hint-x","1");renderHint()});
 function renderTwHint(){const el=$("#twHint");if(!el)return;el.hidden=!(!window.twHintX&&twCid()&&P().net.h.twitch&&!twToken())}
-$("#twHintGo").addEventListener("click",()=>startTwitchLogin());
+$("#twHintGo").addEventListener("click",()=>startTwitchLogin(true));
 $("#twHintX").addEventListener("click",()=>{window.twHintX=true;renderTwHint()});
 function renderAll(){renderTwHint();renderHint();renderChips();renderGrid();stats();renderMe();renderPicker();renderNetbar();renderNets();renderHist()}
 renderAll();
