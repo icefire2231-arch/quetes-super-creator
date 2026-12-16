@@ -331,6 +331,11 @@ details.adv summary{cursor:pointer;font-weight:600}
   <span class="cbtn"><button class="no" id="bNo">Plus tard</button><button class="yes" id="bYes">Installer</button></span>
 </div>
 <div class="wrap">
+  <aside class="panel" id="twHint" hidden>
+    <b>Twitch : autorisation à renouveler</b>
+    <p class="help" style="margin:6px 0 12px">Ton pseudo Twitch est enregistré, mais cet appareil n'a plus l'autorisation de lire tes followers et ton temps de stream. Ça arrive après avoir vidé le navigateur, changé d'appareil ou quand l'autorisation expire. Tes stats déjà gagnées sont conservées.</p>
+    <div class="row"><button class="go" id="twHintGo">Se connecter avec Twitch</button><button class="btn" id="twHintX">Plus tard</button></div>
+  </aside>
   <aside class="panel" id="recoverHint" hidden>
     <b>Première fois sur cet appareil ?</b>
     <p class="help" style="margin:6px 0 12px">Ta progression est enregistrée dans le navigateur ou l'app où tu l'as faite. Si tu as déjà joué ailleurs (PC, autre navigateur, app installée), retrouve ton compte avec ton <b>code de sauvegarde</b> : sur l'autre appareil, onglet Compte, « Copier le code ».</p>
@@ -1225,7 +1230,7 @@ function netHTML(n){
     ${METRICS.filter(m=>m.n===n).map(mrowHTML).join("")}
   </div>`;
 }
-function renderNets(){$("#netpanels").innerHTML=NETS.map(netHTML).join("");$("#syncChk").checked=P().net.sync}
+function renderNets(){renderTwHint();$("#netpanels").innerHTML=NETS.map(netHTML).join("");$("#syncChk").checked=P().net.sync}
 
 /* liaison avec les quêtes */
 function syncQuest(m){
@@ -1402,6 +1407,7 @@ function autoHTML(n){
   return `<span class="ast">${status()}</span><button class="mini" data-refresh>Actualiser</button>`;
 }
 function paintAuto(n){
+  renderTwHint();
   const el=document.querySelector(`.autobar[data-auto="${n}"]`);if(el)el.innerHTML=autoHTML(n);
   // met aussi les lignes à jour si l'onglet est ouvert et qu'aucune saisie n'est en cours
   if(!$("#tab-reseaux").hidden&&!document.querySelector(".mrow [data-mcf]:not([hidden])"))renderNets();
@@ -1725,7 +1731,7 @@ document.addEventListener("click",async e=>{
       if(!/^[A-HJ-NP-Z2-9]{16}$/.test(c))return say("#syncMsg","Code invalide : 16 lettres et chiffres.",false);
       const R=await syncPull(c);if(!R)return say("#syncMsg","Aucune sauvegarde trouvée avec ce code.",false);
       if(!syncMerge(R,true))return say("#syncMsg","Sauvegarde vide ou illisible.",false);
-      syncSet({c});syncLast="";renderAll();renderSync();say("#syncMsg","Compte retrouvé ✓ avec sa progression. Pour Twitch, appuie sur « Se connecter avec Twitch » une fois.",true);syncSoon();
+      syncSet({c});syncLast="";renderAll();renderSync();say("#syncMsg","Compte retrouvé ✓ avec sa progression."+(twCid()&&P().net.h.twitch&&!twToken()?" Twitch : ton pseudo est retrouvé, mais il faut autoriser l'accès sur cet appareil (onglet Réseaux, « Se connecter avec Twitch »), une seule fois.":""),true);syncSoon();
     }
   }catch(err){say("#syncMsg",syncErr(err)+(id==="syncRestore"?" — code incorrect ou sauvegarde illisible ?":""),false)}
 });
@@ -1736,7 +1742,10 @@ function renderHint(){
   el.hidden=!(empty&&LS.get("qsc-hint-x")!=="1");
 }
 $("#hintX").addEventListener("click",()=>{LS.set("qsc-hint-x","1");renderHint()});
-function renderAll(){renderHint();renderChips();renderGrid();stats();renderMe();renderPicker();renderNetbar();renderNets();renderHist()}
+function renderTwHint(){const el=$("#twHint");if(!el)return;el.hidden=!(!window.twHintX&&twCid()&&P().net.h.twitch&&!twToken())}
+$("#twHintGo").addEventListener("click",()=>startTwitchLogin());
+$("#twHintX").addEventListener("click",()=>{window.twHintX=true;renderTwHint()});
+function renderAll(){renderTwHint();renderHint();renderChips();renderGrid();stats();renderMe();renderPicker();renderNetbar();renderNets();renderHist()}
 renderAll();
 twReturn();
 const h=location.hash.slice(1);if(["objectifs","reseaux","historique","compte","installer"].includes(h))showTab(h);
