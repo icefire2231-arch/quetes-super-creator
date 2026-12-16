@@ -1186,7 +1186,7 @@ function connectNet(n,raw){
   const v=String(raw||"").trim().slice(0,40);
   if(!v){toast("Écris ton pseudo ou le nom de ton compte");return false}
   const old=P().net.h[n];let changed=false;
-  if(old&&old.replace(/^@/,"").toLowerCase()!==v.replace(/^@/,"").toLowerCase()){wipeNet(n);P().net.ss[n]=Date.now();changed=true}
+  if(old&&old.replace(/^@/,"").toLowerCase()!==v.replace(/^@/,"").toLowerCase()){wipeNet(n);P().net.ss[n]=Date.now();changed=true;if(n==="twitch"){try{localStorage.removeItem(twKey())}catch(e){}}}   // Twitch : l'ancienne autorisation appartient à l'ancien compte, il faut ré-autoriser
   P().net.h[n]=v;
   if(n==="snapchat"&&P().net.sync&&P().sel.includes("sc1"))P().prog.sc1=1;
   save();renderNets();renderNetbar();renderGrid();stats();toast(changed?`${PLATFORMS[n].name} : nouveau compte, compteurs remis à zéro`:`${PLATFORMS[n].name} connecté`);
